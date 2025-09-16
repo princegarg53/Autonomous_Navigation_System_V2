@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="en" data-color-scheme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Autonomous Navigation System Mission Control Interface">
+    <title>Autonomous Navigation System</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /*
+         * Autonomous Navigation System - Stylesheet
+         */
+        :root {
+            /* Typography */
+            --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-family-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --font-size-xs: 0.75rem;     /* 12px */
+            --font-size-sm: 0.8125rem;   /* 13px */
+            --font-size-base: 0.875rem;  /* 14px */
+            --font-size-md: 1rem;       /* 16px */
+            --font-size-lg: 1.125rem;   /* 18px */
+            --font-size-xl: 1.25rem;    /* 20px */
+            --font-size-2xl: 1.5rem;    /* 24px */
+            --font-size-3xl: 1.875rem;  /* 30px */
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-bold: 700;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --letter-spacing-tight: -0.01em;
+            --letter-spacing-wide: 0.05em;
+
+            /* Spacing */
+            --space-2: 0.125rem;
+            --space-4: 0.25rem;
+            --space-6: 0.375rem;
+            --space-8: 0.5rem;
+            --space-12: 0.75rem;
+            --space-16: 1rem;
+            --space-20: 1.25rem;
+            --space-24: 1.5rem;
+            --space-32: 2rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-base: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-full: 9999px;
+
+            /* Animation */
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        :root, [data-color-scheme="dark"] {
+            --color-background-rgb: 13, 17, 23;
+            --color-surface-rgb: 22, 27, 34;
+            --color-text-rgb: 240, 246, 252;
+            --color-text-secondary-rgb: 139, 148, 158;
+            --color-border-rgb: 48, 54, 61;
+            --color-primary-rgb: 88, 166, 255;
+            --color-primary-hover-rgb: 118, 180, 255;
+            --color-btn-primary-text-rgb: 13, 17, 23;
+            --color-success-rgb: 46, 160, 67;
+            --color-warning-rgb: 255, 235, 130;
+            --color-error-rgb: 248, 81, 73;
+            --color-stop-rgb: 70, 85, 105;
+            --color-info-rgb: 88, 166, 255;
+            --shadow-xs: 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.2);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.4);
+            --shadow-inset: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Base Styles */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-base);
+            line-height: var(--line-height-normal);
+            color: rgb(var(--color-text-rgb));
+            background-color: rgb(var(--color-background-rgb));
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        h1, h2, h3 {
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-tight);
+            letter-spacing: var(--letter-spacing-tight);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Layout: Main App */
+        .mission-control {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, rgb(var(--color-background-rgb)) 0%, #111522 100%);
+        }
+
+        .header {
+            background-color: rgba(var(--color-surface-rgb), 0.8);
+            border-bottom: 1px solid rgb(var(--color-border-rgb));
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-12) var(--space-24);
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .mission-logo { display: flex; align-items: center; gap: var(--space-16); }
+        .logo-icon { font-size: 2.5rem; }
+        .mission-title h1 { color: rgb(var(--color-primary-rgb)); font-size: var(--font-size-2xl); margin: 0; }
+        .mission-title p { color: rgb(var(--color-text-secondary-rgb)); font-size: var(--font-size-sm); margin: 0; }
+        .system-status { display: flex; align-items: center; gap: var(--space-24); }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            padding: var(--space-8) var(--space-12);
+            background-color: rgba(var(--color-success-rgb), 0.1);
+            border: 1px solid rgba(var(--color-success-rgb), 0.3);
+            border-radius: var(--radius-base);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: rgb(var(--color-success-rgb));
+            border-radius: 50%;
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgb(var(--color-success-rgb)); }
+            50% { box-shadow: 0 0 12px rgb(var(--color-success-rgb)); }
+        }
+
+        .status-text { display: flex; flex-direction: column; }
+        .status-label, .timer-label, .detail-label { font-size: var(--font-size-xs); color: rgb(var(--color-text-secondary-rgb)); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); }
+        .status-value, .timer-value, .detail-value { font-size: var(--font-size-base); color: rgb(var(--color-text-rgb)); font-weight: var(--font-weight-bold); font-family: var(--font-family-mono); }
+        .mission-timer { display: flex; flex-direction: column; align-items: flex-end; }
+        .timer-value { color: rgb(var(--color-primary-rgb)); font-size: var(--font-size-lg);}
+        .mission-details { display: flex; flex-direction: column; align-items: flex-start; }
+
+        /* Layout: Control Grid */
+        .control-interface {
+            display: grid;
+            grid-template-columns: minmax(320px, 1fr) 2.5fr minmax(320px, 1fr);
+            grid-template-rows: minmax(0, 1fr);
+            gap: var(--space-8);
+            padding: var(--space-8);
+            flex-grow: 1;
+            overflow: hidden;
+            max-width: 1800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .left-panel, .center-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+            overflow: hidden;
+            min-height: 0;
+        }
+        
+        .right-panel { gap: var(--space-8); }
+        .left-panel { gap: calc(var(--space-16) - 2px); }
+
+        .control-panel {
+            background-color: rgba(var(--color-surface-rgb), 0.8);
+            border: 1px solid rgb(var(--color-border-rgb));
+            border-radius: var(--radius-md);
+            padding: var(--space-16);
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(5px);
+            flex-shrink: 0;
+            min-width: 0;
+        }
+
+        .control-panel h3 {
+            color: rgb(var(--color-primary-rgb));
+            font-size: var(--font-size-base);
+            margin: 0 0 var(--space-12) 0;
+            text-transform: uppercase;
+            letter-spacing: var(--letter-spacing-wide);
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            border-bottom: 1px solid rgb(var(--color-border-rgb));
+            padding-bottom: var(--space-8);
+        }
+
+        /* Components: Forms & Buttons */
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            font-size: var(--font-size-base);
+            color: rgb(var(--color-text-rgb));
+            background-color: rgb(var(--color-background-rgb));
+            border: 1px solid rgb(var(--color-border-rgb));
+            border-radius: var(--radius-base);
+            transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: rgb(var(--color-primary-rgb));
+            box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.3);
+        }
+
+        select.form-control {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f0f6fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right var(--space-12) center;
+            padding-right: var(--space-32);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all var(--duration-fast);
+            border: 1px solid transparent;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:focus-visible { outline: 2px solid rgb(var(--color-primary-rgb)); outline-offset: 2px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn--primary { background-color: rgb(var(--color-primary-rgb)); color: rgb(var(--color-btn-primary-text-rgb)); border-color: rgb(var(--color-primary-rgb));}
+        .btn--primary:hover:not(:disabled) { background-color: rgb(var(--color-primary-hover-rgb)); }
+        .btn--secondary { background-color: rgba(var(--color-text-secondary-rgb), 0.2); color: rgb(var(--color-text-rgb)); border-color: rgb(var(--color-border-rgb)); }
+        .btn--secondary:hover:not(:disabled) { background-color: rgba(var(--color-text-secondary-rgb), 0.3); border-color: rgb(var(--color-text-secondary-rgb)); }
+        .btn--warning { background-color: rgb(var(--color-warning-rgb)); color: rgb(var(--color-background-rgb)); }
+        .btn--danger { background-color: rgb(var(--color-stop-rgb)); color: rgb(var(--color-text-rgb)); }
+        
+        .btn--emergency {
+            background-color: rgb(var(--color-error-rgb));
+            color: rgb(var(--color-text-rgb));
+            animation: emergency-pulse 2s infinite;
+        }
+        @keyframes emergency-pulse {  
+            0%, 100% { box-shadow: 0 0 0 0 rgba(var(--color-error-rgb), 0.7); }  
+            50% { box-shadow: 0 0 0 6px rgba(var(--color-error-rgb), 0); }  
+        }
+
+        .btn--sm { padding: var(--space-4) var(--space-8); font-size: var(--font-size-sm); }
+        .btn--full-width { width: 100%; }
+        
+        .mission-start-btn {  
+            width: 100%;  
+            height: 60px;  
+            margin-bottom: var(--space-16);  
+            background: linear-gradient(45deg, rgb(var(--color-primary-rgb)), rgb(var(--color-success-rgb)));  
+            border: none;  
+        }
+        .mission-start-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .mission-start-btn .btn-content {
+            justify-content: center;
+        }
+        .mission-start-btn .btn-text {
+            align-items: center;  
+        }
+        .mission-start-btn .btn-title {
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-lg);
+            text-transform: uppercase;                      
+            letter-spacing: 0.04em;
+        }
+        .mission-start-btn .btn-subtitle {
+           display: none;
+        }
+
+        .btn-content { display: flex; align-items: center; gap: var(--space-12); }
+        .btn-icon { font-size: var(--font-size-2xl); }
+        .btn-text { display: flex; flex-direction: column; align-items: flex-start; }
+        .btn-title { font-size: var(--font-size-lg); }
+        .btn-subtitle { font-size: var(--font-size-sm); opacity: 0.8; font-weight: var(--font-weight-normal); }
+        .control-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+        .btn--control { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); min-height: 50px; font-size: var(--font-size-sm); }
+
+        /* Components: Panels & Information Displays */
+        .profile-info { margin-top: var(--space-12); padding-top: var(--space-12); border-top: 1px solid rgb(var(--color-border-rgb)); display: flex; flex-direction: column; gap: var(--space-8); }
+        .info-item, .status-item, .telem-item { font-size: var(--font-size-sm); }
+        .info-item, .status-item {display: flex; align-items: center; justify-content: space-between;}
+        .info-item label, .status-item label {flex-grow: 1}
+        .info-item label, .status-item label, .telem-label { color: rgb(var(--color-text-secondary-rgb)); }
+        .info-item span, .status-item .status, .status-item span, .telem-value { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); color: rgb(var(--color-text-rgb)); }
+        
+        .status-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-8); }
+        .status { padding: var(--space-2) var(--space-8); border-radius: var(--radius-full); font-size: var(--font-size-xs); text-transform: uppercase; }
+        .status--success { background-color: rgba(var(--color-success-rgb), 0.15); color: rgb(var(--color-success-rgb)); }
+        .status--warning { background-color: rgba(var(--color-warning-rgb), 0.15); color: rgb(var(--color-warning-rgb)); }
+        .status--info { background-color: rgba(var(--color-info-rgb), 0.15); color: rgb(var(--color-info-rgb)); }
+        .status--error { background-color: rgba(var(--color-error-rgb), 0.15); color: rgb(var(--color-error-rgb)); }
+        
+        .telemetry-grid {  
+            display: grid;  
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: var(--space-8);  
+        }
+        .telem-item {  
+            background-color: rgba(var(--color-background-rgb), 0.5);  
+            border-radius: var(--radius-base);  
+            padding: var(--space-4);
+            text-align: center;  
+        }
+        .telem-value { font-size: var(--font-size-md); }
+
+        .rover-display.control-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: var(--space-12);
+        }
+        .display-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-12); flex-shrink: 0; }
+        .display-controls { display: flex; gap: var(--space-8); }
+        .canvas-container { position: relative; flex-grow: 1; border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-base); overflow: hidden; background-color: #010409; box-shadow: var(--shadow-inset); }
+        #roverCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+        #roverCanvas:active { cursor: grabbing; }
+        .canvas-overlay { position: absolute; inset: 0; pointer-events: none; padding: var(--space-8); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
+        .coordinate-display, .scale-indicator { background-color: rgba(var(--color-background-rgb), 0.7); padding: var(--space-4) var(--space-8); border-radius: var(--radius-base); font-family: var(--font-family-mono); font-size: var(--font-size-sm); backdrop-filter: blur(5px); }
+        .coordinate-display { align-self: flex-end; }
+        .scale-indicator { align-self: flex-start; }
+
+        .progress-bar { width: 100%; height: 8px; background-color: rgba(var(--color-border-rgb), 0.5); border-radius: var(--radius-full); overflow: hidden; margin: var(--space-12) 0 var(--space-8); flex-shrink: 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, rgb(var(--color-info-rgb)), rgb(var(--color-success-rgb))); width: 0%; transition: width var(--duration-normal) ease-out; }
+        .progress-text { display: flex; justify-content: space-between; font-size: var(--font-size-sm); color: rgb(var(--color-text-secondary-rgb)); flex-shrink: 0; }
+        .progress-text span:last-child { color: rgb(var(--color-text-rgb)); font-family: var(--font-family-mono); }
+
+        .analytics-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            height: 295px; 
+            flex-grow: 0;
+            flex-shrink: 0;
+        }
+        .chart-container {  
+            position: relative;  
+            margin-top: var(--space-12);
+            height: auto;
+            min-height: auto;
+            flex-grow: 1;
+        }
+        .waypoints-panel {
+            flex-grow: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .waypoint-controls { display: flex; gap: var(--space-8); margin-bottom: var(--space-12); }
+        .waypoint-list {
+            display: flex;
+            flex-wrap: wrap;  
+            gap: var(--space-6);
+            justify-content: flex-start;
+            align-content: flex-start;
+        }
+        .waypoint-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-4);
+            width: 50px;
+            height: 40px;
+            padding: var(--space-4);
+            background-color: rgba(var(--color-background-rgb), 0.5);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-sm);
+            transition: all var(--duration-fast);
+            cursor: default;
+        }
+        
+        .waypoint-item .waypoint-task,
+        .waypoint-item .waypoint-coords {
+            display: none;
+        }
+        .waypoint-item .waypoint-number {
+            font-family: var(--font-family-mono);
+            color: rgb(var(--color-text-secondary-rgb));
+        }
+        .waypoint-item .waypoint-status {
+            font-size: var(--font-size-base);
+        }
+        .waypoint-item:hover {
+            background-color: rgba(var(--color-primary-rgb), 0.2);
+            transform: scale(1.1);
+        }
+        .waypoint-item.active {
+            background-color: rgba(var(--color-primary-rgb), 0.3);
+            border: 1px solid rgb(var(--color-primary-rgb));
+            box-shadow: 0 0 8px rgba(var(--color-primary-rgb), 0.5);
+        }
+        .waypoint-item.completed {
+            opacity: 0.6;
+            background-color: rgba(var(--color-success-rgb), 0.1);
+        }
+
+        .waypoint-item::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgb(var(--color-surface-rgb));
+            color: rgb(var(--color-text-rgb));
+            padding: var(--space-8);
+            border-radius: var(--radius-base);
+            border: 1px solid rgb(var(--color-border-rgb));
+            font-size: var(--font-size-sm);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--duration-fast);
+            z-index: 10;
+        }
+
+        .waypoint-item:hover::after {
+            opacity: 1;
+        }
+
+        .realtime-status { font-family: var(--font-family-mono); color: rgb(var(--color-primary-rgb)); font-size: var(--font-size-sm); line-height: 1.4; background-color: rgba(var(--color-background-rgb), 0.8); padding: var(--space-8); border-radius: var(--radius-base); min-height: 40px; }
+        
+        /* Components: Modals */
+        .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity var(--duration-normal); }
+        .modal.visible { opacity: 1; pointer-events: auto; }
+        .modal-backdrop { position: absolute; inset: 0; background-color: rgba(var(--color-background-rgb), 0.8); backdrop-filter: blur(5px); }
+        .modal-content { background-color: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-lg); padding: var(--space-24); max-width: 500px; width: 90%; position: relative; z-index: 1001; box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform var(--duration-normal) var(--ease-standard); }
+        .modal.visible .modal-content { transform: scale(1); }
+        .emergency-modal { border-top: 4px solid rgb(var(--color-error-rgb)); }
+        .success-modal { border-top: 4px solid rgb(var(--color-success-rgb)); }
+        .modal-header h3 { font-size: var(--font-size-xl); margin: 0 0 var(--space-16) 0; text-align: center; }
+        .emergency-modal .modal-header h3 { color: rgb(var(--color-error-rgb)); }
+        .success-modal .modal-header h3 { color: rgb(var(--color-success-rgb)); }
+        .modal-body { margin-bottom: var(--space-24); }
+        .success-stats { display: flex; flex-direction: column; gap: var(--space-8); }
+        .stat-item { display: flex; justify-content: space-between; padding: var(--space-8); background-color: rgba(var(--color-background-rgb), 0.7); border-radius: var(--radius-base); }
+        .stat-item span { color: rgb(var(--color-success-rgb)); }
+        .modal-actions { display: flex; gap: var(--space-12); justify-content: center; }
+
+        /* Components: Loading Overlay */
+        .loading-overlay { position: fixed; inset: 0; background-color: rgb(var(--color-background-rgb)); display: flex; align-items: center; justify-content: center; z-index: 2000; transition: opacity 0.5s ease; }
+        .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+        .loading-content { text-align: center; color: rgb(var(--color-primary-rgb)); }
+        .loading-spinner { width: 60px; height: 60px; border: 3px solid rgba(var(--color-primary-rgb), 0.2); border-left-color: rgb(var(--color-primary-rgb)); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto var(--space-20) auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-content h3 { font-size: var(--font-size-xl); margin-bottom: var(--space-12); }
+        .loading-content p { color: rgb(var(--color-text-secondary-rgb)); margin-bottom: var(--space-20); }
+        .loading-progress { width: 250px; height: 4px; background-color: rgba(var(--color-primary-rgb), 0.2); border-radius: var(--radius-full); overflow: hidden; margin: 0 auto; }
+        .loading-bar { height: 100%; background-color: rgb(var(--color-primary-rgb)); width: 0%; transition: width 0.3s ease; border-radius: var(--radius-full); }
+
+        /*
+         * Responsive Design
+         */
+        @media (max-width: 1200px) {
+            body {  
+                overflow: auto;
+                height: auto;
+            }
+            .mission-control {  
+                height: auto;  
+            }
+
+            .control-interface {
+                display: flex;
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+                gap: var(--space-8);
+            }
+
+            .left-panel, .center-panel, .right-panel {
+                display: contents;
+            }
+            
+            /* Stacking order for mobile */
+            .rover-display { order: 1; }
+            .profile-panel { order: 2; }
+            .mission-control-panel { order: 3; }
+            .environment-panel { order: 4; }
+            .telemetry-panel { order: 5; }
+            .analytics-panel { order: 6; }
+            .waypoints-panel { order: 7; }
+            .status-panel { order: 8; }
+            .realtime-status-panel { order: 9; }
+
+            .left-panel, .right-panel, .center-panel {
+                overflow-y: visible;
+            }
+            .rover-display {
+                min-height: 60vh;
+            }
+            .analytics-panel {
+                height: auto;
+                min-height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --font-size-base: 0.8125rem;
+            }
+
+            .control-interface {
+                padding: var(--space-8);
+            }
+
+            .header-content {
+                flex-wrap: wrap;
+                gap: var(--space-16);
+                padding: var(--space-12);
+            }
+
+            .mission-title h1 { font-size: var(--font-size-xl); }
+
+            .system-status {
+                gap: var(--space-12);
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .telemetry-grid {  
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .control-buttons {  
+                grid-template-columns: 1fr 1fr;  
+            }
+            .btn--emergency {  
+                grid-column: 1 / -1;  
+            }
+            
+            .rover-display {
+                min-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mission-control">
+        <header class="header" role="banner">
+            <div class="header-content">
+                <div class="mission-logo">
+                    <div class="logo-icon" aria-hidden="true">🚀</div>
+                    <div class="mission-title">
+                        <h1>Autonomous Navigation System</h1>
+                        <p>Mission Control Interface</p>
+                    </div>
+                </div>
+                <div class="system-status">
+                    <div class="status-indicator active" aria-live="polite">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <div class="status-text">
+                            <span class="status-label">SYSTEM</span>
+                            <span class="status-value">ONLINE</span>
+                        </div>
+                    </div>
+                    <div class="mission-timer">
+                        <span class="timer-label">MISSION TIME</span>
+                        <span id="globalTimer" class="timer-value" aria-live="polite">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="control-interface" role="main">
+            <aside class="left-panel" role="complementary">
+                <section class="control-panel profile-panel" aria-labelledby="mission-profiles-label">
+                    <h3 id="mission-profiles-label"><span class="panel-icon" aria-hidden="true">📋</span>Mission Profiles</h3>
+                    <div class="profile-selector">
+                        <select id="missionProfile" class="form-control profile-select" aria-label="Select Mission Profile">
+                            <option value="geological">Geological Survey</option>
+                            <option value="rescue">Search & Rescue</option>
+                            <option value="infrastructure">Infrastructure Inspection</option>
+                        </select>
+                        <button id="loadProfileBtn" class="btn btn--secondary btn--full-width" style="margin-top: 8px;" aria-label="Load Selected Mission Profile">
+                            Load Mission Profile
+                        </button>
+                    </div>
+                    <div class="profile-info" id="profileInfo" aria-live="polite">
+                        <div class="info-item">
+                            <label>Waypoints:</label>
+                            <span id="profileWaypoints">7 locations</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="control-panel mission-control-panel" aria-labelledby="mission-controls-label">
+                    <h3 id="mission-controls-label"><span class="panel-icon" aria-hidden="true">🎮</span>Mission Controls</h3>
+                    <button id="startMissionBtn" class="btn btn--primary btn--large mission-start-btn" aria-label="Start Mission">
+                        <div class="btn-content">
+                            <span class="btn-icon" aria-hidden="true">🚀</span>
+                            <div class="btn-text">
+                                <span class="btn-title">Start Mission</span>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="control-buttons">
+                        <button id="pauseMissionBtn" class="btn btn--warning btn--control" disabled aria-label="Pause Mission">
+                            <span class="btn-icon" aria-hidden="true">⏸</span>
+                            Pause
+                        </button>
+                        <button id="stopMissionBtn" class="btn btn--danger btn--control" disabled aria-label="Stop Mission">
+                            <span class="btn-icon" aria-hidden="true">⏹</span>
+                            Stop
+                        </button>
+                        <button id="emergencyBtn" class="btn btn--emergency btn--control" aria-label="Emergency Stop">
+                            <span class="btn-icon" aria-hidden="true">⚠</span>
+                            Emergency
+                        </button>
+                    </div>
+                </section>
+
+                <section class="control-panel environment-panel" aria-labelledby="environment-settings-label">
+                    <h3 id="environment-settings-label"><span class="panel-icon" aria-hidden="true">🌍</span>Environment Settings</h3>
+                    <div style="margin-bottom: var(--space-8);">
+                        <label for="environmentType" style="font-size: var(--font-size-sm); color: rgb(var(--color-text-secondary-rgb)); display: block; margin-bottom: var(--space-4);">Terrain Type</label>
+                        <select id="environmentType" class="form-control">
+                            <option value="rocky_plains">Rocky Plains</option>
+                            <option value="crater_field">Crater Field</option>
+                            <option value="sandy_dunes">Sandy Dunes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="obstacleCount" style="font-size: var(--font-size-sm); color: rgb(var(--color-text-secondary-rgb)); display: block; margin-bottom: var(--space-4);">Number of Obstacles</label>
+                        <select id="obstacleCount" class="form-control">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7" selected>7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section class="control-panel realtime-status-panel" aria-labelledby="realtime-status-label">
+                    <h3 id="realtime-status-label"><span class="panel-icon" aria-hidden="true">🔔</span>Realtime Status</h3>
+                    <div id="realtimeStatus" class="realtime-status" role="status" aria-live="polite">Rover is idle.</div>
+                </section>
+            </aside>
+
+            <section class="center-panel" aria-labelledby="surface-field-view-label">
+                <div class="rover-display control-panel">
+                    <div class="display-header">
+                        <h3 id="surface-field-view-label" style="margin:0; padding:0; border:0;"><span class="panel-icon" aria-hidden="true">🔭</span>Surface Field View</h3>
+                        <div class="display-controls">
+                            <button id="resetViewBtn" class="btn btn--secondary btn--sm" aria-label="Reset Rover Position">Reset</button>
+                            <button id="centerRoverBtn" class="btn btn--secondary btn--sm" aria-label="Center on Rover">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="roverCanvas" aria-label="Rover Navigation Canvas. Use mouse wheel to zoom and click-drag to pan.">
+                            Your browser does not support the canvas element.
+                        </canvas>
+                        <div class="canvas-overlay">
+                                <div class="scale-indicator">
+                                    <span id="scaleIndicator">1x Zoom</span>
+                                </div>
+                            <div class="coordinate-display" aria-live="polite">
+                                <span id="mouseCoords">Cursor: 0, 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Mission Progress:">
+                        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Mission Progress:</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <section class="control-panel telemetry-panel" aria-labelledby="rover-telemetry-label">
+                    <h3 id="rover-telemetry-label"><span class="panel-icon" aria-hidden="true">🔧</span>Rover Telemetry</h3>
+                    <div class="telemetry-grid">
+                        <div class="telem-item">
+                            <div class="telem-label">Position</div>
+                            <div id="roverPosition" class="telem-value">100, 100</div>
+                        </div>
+                        <div class="telem-item">
+                            <div class="telem-label">Speed</div>
+                            <div id="roverSpeed" class="telem-value">0.0 m/s</div>
+                        </div>
+                        <div class="telem-item">
+                            <div class="telem-label">Heading</div>
+                            <div id="roverHeading" class="telem-value">000°</div>
+                        </div>
+                        <div class="telem-item">
+                            <div class="telem-label">Battery</div>
+                            <div id="batteryLevel" class="telem-value">100%</div>
+                        </div>
+                        <div class="telem-item">
+                            <div class="telem-label">Power</div>
+                            <div id="powerConsumption" class="telem-value">110W</div>
+                        </div>
+                        <div class="telem-item">
+                            <div class="telem-label">Distance</div>
+                            <div id="totalDistance" class="telem-value">0m</div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="right-panel" role="complementary">
+                <section class="control-panel status-panel" aria-labelledby="mission-status-label">
+                    <h3 id="mission-status-label"><span class="panel-icon" aria-hidden="true">📊</span>Mission Status</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <label>Current Status:</label>
+                            <span id="missionStatus" class="status status--info">IDLE</span>
+                        </div>
+                        <div class="status-item">
+                            <label>Progress:</label>
+                            <span id="waypointProgress">0 of 0</span>
+                        </div>
+                        <div class="status-item">
+                            <label>Current Task:</label>
+                            <span id="currentTask">Ready to Deploy</span>
+                        </div>
+                        <div class="status-item">
+                            <label>ETA:</label>
+                            <span id="missionETA">--:--:--</span>
+                        </div>
+                        
+                        <div class="status-item">
+                            <label>Efficiency:</label>
+                            <span id="missionEfficiency">---%</span>
+                        </div>
+                        <div class="status-item">
+                            <label>Health:</label>
+                            <span id="systemHealth" class="status status--success">OPTIMAL</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="control-panel analytics-panel" aria-labelledby="real-time-analytics-label">
+                    <h3 id="real-time-analytics-label"><span class="panel-icon" aria-hidden="true">📈</span>Real-Time Analytics</h3>
+                    <select id="chartTypeSelect" class="form-control" aria-label="Select Chart Type">
+                        <option value="mission_progress">Mission Progress</option>
+                        <option value="system_health">System Health</option>
+                        <option value="power_consumption">Power & Performance</option>
+                        <option value="environmental">Environmental Data</option>
+                    </select>
+                    <div class="chart-container">
+                        <canvas id="telemetryChart" aria-label="Telemetry Chart"></canvas>
+                    </div>
+                </section>
+                
+                <section class="control-panel waypoints-panel" aria-labelledby="waypoint-queue-label">
+                    <h3 id="waypoint-queue-label"><span class="panel-icon" aria-hidden="true">🎯</span>Waypoint Queue</h3>
+                    <div class="waypoint-controls">
+                        <button id="clearWaypointsBtn" class="btn btn--secondary btn--sm" aria-label="Clear All Waypoints">Clear</button>
+                        <button id="optimizePathBtn" class="btn btn--secondary btn--sm" aria-label="Optimize Waypoint Path">Optimize</button>
+                    </div>
+                    <ul id="waypointList" class="waypoint-list" aria-live="polite">
+                    </ul>
+                </section>
+            </aside>
+        </main>
+
+        <div id="emergencyModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="emergency-alert-title" aria-describedby="emergencyMessage">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content emergency-modal">
+                <div class="modal-header">
+                    <h3 id="emergency-alert-title">⚠️ Emergency Alert</h3>
+                </div>
+                <div class="modal-body">
+                    <p id="emergencyMessage">Emergency situation detected</p>
+                </div>
+                <div class="modal-actions">
+                    <button id="acknowledgeBtn" class="btn btn--secondary" aria-label="Acknowledge Alert">Acknowledge</button>
+                    <button id="emergencyStopBtn" class="btn btn--danger" aria-label="Initiate Emergency Stop">Emergency Stop</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="successModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mission-complete-title">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content success-modal">
+                <div class="modal-header">
+                    <h3 id="mission-complete-title">🎉 Mission Complete</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="success-stats" aria-live="polite">
+                        <div class="stat-item">
+                            <label>Waypoints Completed:</label>
+                            <span id="completedWaypoints">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Total Distance:</label>
+                            <span id="completedDistance">0m</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Mission Time:</label>
+                            <span id="completedTime">00:00:00</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Efficiency Score:</label>
+                            <span id="completedEfficiency">100%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="newMissionBtn" class="btn btn--primary" aria-label="Start New Mission">New Mission</button>
+                    <button id="closeSuccessBtn" class="btn btn--secondary" aria-label="Close Success Modal">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay" aria-busy="true" aria-live="polite">
+            <div class="loading-content">
+                <div class="loading-spinner" aria-hidden="true"></div>
+                <h3>Initializing System</h3>
+                <p id="loadingText">Establishing communication link...</p>
+                <div class="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading Progress">
+                    <div id="loadingBar" class="loading-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        /**
+         * Autonomous Navigation System 
+         *
+         * A robust simulation of a rover mission control interface.
+         * Features include mission profiles, real-time telemetry, pathfinding, and emergency handling.
+         */
+        class AutonomousNavigationSystem {
+            // Core Components
+            #config; #dom; #canvas; #ctx; #chart; 
+
+            // State Management
+            #rover; #mission; #environment; #systemHealth; #sensors; #obstacles;
+            #telemetryData; #uiState; #lastUiState; #viewport; #lastMousePos; #isPanning;
+            #pathfindingGrid; #lastHeading;
+
+            // Simulation & Rendering
+            #animationId = null; #lastTime = 0; #groundFeatures = { layer1: [], layer2: [] };
+            #timers = { missionStartTime: 0, missionPauseTime: 0 };
+            #intervals = { telemetry: null, health: null };
+
+            #missionProfiles;
+            
+            #MISSION_STATE = Object.freeze({
+                IDLE: 'IDLE',
+                ACTIVE: 'ACTIVE',
+                PAUSED: 'PAUSED',
+                COMPLETED: 'COMPLETED',
+                EMERGENCY_STOP: 'EMERGENCY_STOP'
+            });
+
+            constructor() {
+                // Centralized configuration for easy tweaking
+                this.#config = Object.freeze({
+                    rover: { MAX_SPEED: 0.2, CRUISE_SPEED: 0.15, ACCELERATION: 0.1, DECELERATION: 0.2, TURNING_RATE: 1.5, ARRIVAL_THRESHOLD: 10, TRACK_LIMIT: 300, SIZE: { width: 40, height: 30 } },
+                    mission: { BATTERY_DRAIN: { BASE: 0.002, MOVEMENT_FACTOR: 0.008, SYSTEMS: 0.00005, TURN_FACTOR: 0.005 } },
+                    simulation: { MAX_DELTA_TIME: 1 / 30, TELEMETRY_INTERVAL: 1000, HEALTH_INTERVAL: 2000, TASK_DURATION_SCALE: 100 },
+                    chart: { MAX_DATA_POINTS: 20 },
+                    viewport: { MIN_ZOOM: 0.2, MAX_ZOOM: 5.0, ZOOM_SENSITIVITY: 0.001 },
+                    pathfinding: { 
+                        GRID_SIZE: 20, 
+                        AREA_WIDTH: 800, 
+                        AREA_HEIGHT: 600, 
+                        ROCK_COST: Infinity,
+                        CRATER_COST: 60,
+                        BUMP_COST: 20
+                    }
+                });
+
+                // Pre-defined mission profiles
+                this.#missionProfiles = Object.freeze({
+                    geological: { name: "Geological Survey", duration: 4.5, distance: 150, waypoints: [{ x: 100, y: 100, task: "Start Position", duration: 2 },{ x: 180, y: 150, task: "Soil Sample", duration: 25 },{ x: 250, y: 120, task: "Rock Analysis", duration: 30 },{ x: 320, y: 180, task: "Geological Imaging", duration: 20 },{ x: 400, y: 140, task: "Core Drilling", duration: 45 },{ x: 450, y: 220, task: "Atmospheric Scan", duration: 15 },{ x: 380, y: 280, task: "Extraction Point", duration: 20 }] },
+                    rescue: { name: "Search & Rescue", duration: 2.0, distance: 200, waypoints: [{ x: 100, y: 100, task: "Deployment", duration: 1 },{ x: 160, y: 140, task: "Search Area 1", duration: 15 },{ x: 220, y: 180, task: "Search Area 2", duration: 20 },{ x: 280, y: 160, task: "Target Investigation", duration: 30 },{ x: 340, y: 200, task: "Casualty Assessment", duration: 25 },{ x: 400, y: 250, task: "Evac Point", duration: 5 }] },
+                    infrastructure: { name: "Infrastructure Inspection", duration: 6.0, distance: 300, waypoints: [{ x: 100, y: 100, task: "Calibration", duration: 5 },{ x: 140, y: 130, task: "Pipeline Inspection", duration: 40 },{ x: 180, y: 170, task: "Valve Assessment", duration: 30 },{ x: 220, y: 150, task: "Structural Scan", duration: 35 },{ x: 260, y: 190, task: "Thermal Imaging", duration: 25 },{ x: 300, y: 220, task: "Vibration Analysis", duration: 30 },{ x: 340, y: 210, task: "Corrosion Detection", duration: 35 },{ x: 380, y: 250, task: "Mission End", duration: 15 }] }
+                });
+            }
+
+            // --- INITIALIZATION ---
+
+            static async create() {
+                const app = new AutonomousNavigationSystem();
+                await app.#init();
+                return app;
+            }
+
+            async #init() {
+                console.log('🚀 Initializing Autonomous Navigation System V4.7...');
+                this.#cacheDOMElements();
+                
+                this.#showLoading();
+                await this.#simulateSystemStartup();
+
+                try {
+                    this.#resetAllState();
+                    this.#setupCanvas();
+                    this.#setupChart();
+                    this.#setupEventListeners();
+                } catch (error) {
+                    console.error('Initialization critical error:', error);
+                    this.#showAlert('System initialization failed. Please reload.');
+                    return;
+                }
+
+                this.loadMissionProfile('geological');
+                this.#startMainLoop();
+                this.#hideLoading();
+                console.log('✅ System finalized and ready.');
+            }
+            
+            #cacheDOMElements() {
+                this.#dom = {};
+                const ids = ['globalTimer', 'missionProfile', 'loadProfileBtn', 'profileWaypoints', 'startMissionBtn', 'pauseMissionBtn', 'stopMissionBtn', 'emergencyBtn', 'missionStatus', 'waypointProgress', 'currentTask', 'missionETA', 'missionEfficiency', 'systemHealth', 'roverPosition', 'roverSpeed', 'roverHeading', 'batteryLevel', 'powerConsumption', 'totalDistance', 'roverCanvas', 'mouseCoords', 'progressFill', 'progressPercent', 'chartTypeSelect', 'telemetryChart', 'clearWaypointsBtn', 'optimizePathBtn', 'waypointList', 'realtimeStatus', 'emergencyModal', 'emergencyMessage', 'acknowledgeBtn', 'emergencyStopBtn', 'successModal', 'completedWaypoints', 'completedDistance', 'completedTime', 'completedEfficiency', 'newMissionBtn', 'closeSuccessBtn', 'loadingOverlay', 'loadingText', 'loadingBar', 'resetViewBtn', 'centerRoverBtn', 'scaleIndicator', 'environmentType', 'obstacleCount'];
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) console.warn(`DOM element with id "${id}" not found.`);
+                    this.#dom[id] = el;
+                });
+            }
+            
+            #resetAllState() {
+                this.#clearSystemMonitoring();
+                this.#rover = { x: 100, y: 100, heading: 0, speed: 0, battery: 100, powerConsumption: 110, wheelRotation: 0, suspensionOffset: 0, tracks: [], currentTask: { type: null, progress: 0 }, currentWaypointIndex: 0, path: [], pathIndex: 0 };
+                this.#mission = { profile: null, waypoints: [], state: this.#MISSION_STATE.IDLE, totalDistance: 0, plannedDistance: 0, efficiency: 100, errors: 0, completedTasks: 0, realtimeStatus: 'Rover is idle.' };
+                this.#environment = { temperature: 20, solarIrradiance: 1200 };
+                this.#systemHealth = { cpu: 15, memory: 30, temperature: 35, communication: 98 };
+                this.#sensors = { navCameras: { active: true, power: 8 }, lidar: { active: true, power: 85 }, imu: { active: true, power: 3 }, gps: { active: true, power: 6 } };
+                this.#obstacles = [];
+                this.#viewport = { x: 0, y: 0, scale: 1.4, isCentering: false };
+                this.#lastMousePos = { x: 0, y: 0 };
+                this.#isPanning = false;
+                this.#uiState = {};
+                this.#lastUiState = {};
+                this.#lastHeading = 0;
+
+                this.#resetTelemetryData();
+                this.#generateGroundFeatures();
+                this.#generateObstacles();
+                this.#updateAndRenderUI();
+            }
+            
+            async #simulateSystemStartup() {
+                const stages = ['Establishing communication link...', 'Initializing rover systems...', 'Calibrating navigation sensors...', 'Loading mission parameters...', 'Verifying system integrity...', 'Ready for mission deployment'];
+                for (let i = 0; i < stages.length; i++) {
+                    this.#dom.loadingText.textContent = stages[i];
+                    this.#dom.loadingBar.style.width = `${((i + 1) / stages.length) * 100}%`;
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                }
+            }
+            
+            #setupCanvas() {
+                this.#canvas = this.#dom.roverCanvas;
+                if (!this.#canvas) throw new Error('Canvas element not found');
+                this.#ctx = this.#canvas.getContext('2d');
+                this.#handleResize();
+            }
+
+            #setupChart() {
+                if (!this.#dom.telemetryChart) throw new Error('Telemetry chart canvas not found');
+                const ctx = this.#dom.telemetryChart.getContext('2d');
+                const gridColor = 'rgba(139, 148, 158, 0.2)';
+                const textColor = 'rgb(139, 148, 158)';
+                this.#chart = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 }, interaction: { intersect: false, mode: 'index' }, scales: { x: { grid: { color: gridColor }, ticks: { color: textColor, maxTicksLimit: 8, font: { family: "'Roboto Mono', monospace" } } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: "'Roboto Mono', monospace" } } } }, plugins: { legend: { labels: { color: textColor, font: { family: "'Inter', sans-serif" } } }, tooltip: { backgroundColor: 'rgba(13, 17, 23, 0.9)', titleColor: 'rgb(var(--color-primary-rgb))', bodyColor: 'rgb(var(--color-text-rgb))', bodyFont: { family: "'Roboto Mono', monospace" }, titleFont: { family: "'Inter', sans-serif"} } } } });
+            }
+
+            #setupEventListeners() {
+                const bindEvent = (id, event, handler) => {
+                    if (this.#dom[id]) this.#dom[id].addEventListener(event, handler.bind(this));
+                };
+                
+                bindEvent('startMissionBtn', 'click', this.startMission);
+                bindEvent('pauseMissionBtn', 'click', this.pauseMission);
+                bindEvent('stopMissionBtn', 'click', this.stopMission);
+                bindEvent('emergencyBtn', 'click', this.emergencyStop);
+                bindEvent('loadProfileBtn', 'click', this.loadSelectedProfile);
+                bindEvent('missionProfile', 'change', (e) => this.updateProfileInfo(e.target.value));
+                bindEvent('chartTypeSelect', 'change', (e) => this.#updateChart(e.target.value));
+                bindEvent('clearWaypointsBtn', 'click', this.clearWaypoints);
+                bindEvent('optimizePathBtn', 'click', this.optimizePath);
+                bindEvent('resetViewBtn', 'click', this.#resetRoverToStart);
+                bindEvent('centerRoverBtn', 'click', () => { this.#viewport.isCentering = true; });
+                bindEvent('acknowledgeBtn', 'click', () => this.#hideModal('emergencyModal'));
+                bindEvent('emergencyStopBtn', 'click', () => { this.emergencyStop(); this.#hideModal('emergencyModal'); });
+                bindEvent('newMissionBtn', 'click', () => { this.resetMission(); this.#hideModal('successModal'); });
+                bindEvent('closeSuccessBtn', 'click', () => this.#hideModal('successModal'));
+                bindEvent('environmentType', 'change', this.#handleEnvironmentChange);
+                bindEvent('obstacleCount', 'change', this.#handleEnvironmentChange);
+                bindEvent('roverCanvas', 'mousemove', this.#handleCanvasMouseMove);
+                bindEvent('roverCanvas', 'mousedown', this.#handleCanvasMouseDown);
+                bindEvent('roverCanvas', 'mouseup', this.#handleCanvasMouseUp);
+                bindEvent('roverCanvas', 'mouseleave', this.#handleCanvasMouseUp);
+                bindEvent('roverCanvas', 'wheel', this.#handleCanvasWheel);
+                window.addEventListener('resize', this.#handleResize.bind(this));
+            }
+
+            // --- MAIN LOOP & UPDATES ---
+
+            #startMainLoop() {
+                if (this.#animationId) cancelAnimationFrame(this.#animationId);
+                this.#lastTime = performance.now();
+                this.#animationId = requestAnimationFrame(this.#mainLoop.bind(this));
+            }
+
+            #mainLoop(currentTime) {
+                this.#animationId = requestAnimationFrame(this.#mainLoop.bind(this));
+                const deltaTime = Math.min((currentTime - this.#lastTime) / 1000, this.#config.simulation.MAX_DELTA_TIME);
+                this.#lastTime = currentTime;
+                if (deltaTime > 0) {
+                    this.#update(deltaTime);
+                    this.#draw();
+                }
+            }
+            
+            #startSystemMonitoring() {
+                this.#clearSystemMonitoring();
+                this.#intervals.telemetry = setInterval(() => this.#updateTelemetryData(), this.#config.simulation.TELEMETRY_INTERVAL);
+                this.#intervals.health = setInterval(() => this.#updateSystemHealth(), this.#config.simulation.HEALTH_INTERVAL);
+            }
+
+            #clearSystemMonitoring() {
+                clearInterval(this.#intervals.telemetry);
+                clearInterval(this.#intervals.health);
+                this.#intervals.telemetry = null;
+                this.#intervals.health = null;
+            }
+
+            #update(deltaTime) {
+                if (this.#mission.state === this.#MISSION_STATE.ACTIVE) {
+                    this.#updateState(deltaTime);
+                    this.#updatePowerSystems(deltaTime);
+                } else {
+                    this.#rover.speed = Math.max(0, this.#rover.speed - this.#config.rover.DECELERATION * deltaTime);
+                }
+                this.#updateRoverAnimation(deltaTime);
+                this.#updateAndRenderUI();
+            }
+
+            // --- STATE & MOVEMENT ---
+
+            #updateState(deltaTime) {
+                if (this.#rover.currentTask.type) {
+                    this.#handleTask(deltaTime);
+                } else {
+                    this.#navigateRover(deltaTime);
+                }
+            }
+
+            #handleTask(deltaTime) {
+                this.#mission.realtimeStatus = `Executing Task: ${this.#rover.currentTask.type}`;
+                this.#rover.currentTask.timer -= deltaTime * 1000;
+                this.#rover.currentTask.progress = 1 - (this.#rover.currentTask.timer / this.#rover.currentTask.duration);
+                if (this.#rover.currentTask.timer <= 0) {
+                    this.#rover.currentTask = { type: null, progress: 0 };
+                    this.#rover.currentWaypointIndex++;
+                    if (this.#rover.currentWaypointIndex < this.#mission.waypoints.length) {
+                        this.#recalculatePath();
+                    } else {
+                        this.completeMission();
+                    }
+                }
+            }
+            
+            #getCurrentTerrainType() {
+                for (const obstacle of this.#obstacles) {
+                    if (this.#getDistance(this.#rover, obstacle) < obstacle.radius) {
+                        return obstacle.obstacleType;
+                    }
+                }
+                return 'plains';
+            }
+
+            #navigateRover(deltaTime) {
+                if (!this.#rover.path || this.#rover.pathIndex >= this.#rover.path.length) {
+                    if (this.#mission.state === this.#MISSION_STATE.ACTIVE) this.#reachWaypoint();
+                    return;
+                }
+                const target = this.#rover.path[this.#rover.pathIndex];
+                
+                let currentMaxSpeed = this.#config.rover.CRUISE_SPEED;
+                const terrain = this.#getCurrentTerrainType();
+
+                if (terrain === 'crater') {
+                    currentMaxSpeed *= 0.5;
+                    this.#mission.realtimeStatus = `Navigating through crater...`;
+                } else if (terrain === 'bump') {
+                    currentMaxSpeed *= 0.8;
+                    this.#mission.realtimeStatus = `Crossing bumpy terrain...`;
+                } else {
+                    this.#mission.realtimeStatus = `Navigating through ${this.#dom.environmentType.value.replace('_', ' ')}...`;
+                }
+
+                const distanceToTarget = this.#getDistance(this.#rover, target);
+
+                if (distanceToTarget < this.#config.rover.ARRIVAL_THRESHOLD) {
+                    this.#rover.pathIndex++;
+                    return;
+                }
+
+                const targetHeading = this.#getTargetHeading(this.#rover, target);
+                let headingDiff = this.#normalizeAngle(targetHeading - this.#rover.heading);
+                
+                const turn = Math.sign(headingDiff) * Math.min(Math.abs(headingDiff), this.#config.rover.TURNING_RATE * deltaTime);
+                this.#rover.heading = this.#normalizeAngle(this.#rover.heading + turn);
+
+                const speedDiff = currentMaxSpeed - this.#rover.speed;
+                const accel = speedDiff > 0 ? this.#config.rover.ACCELERATION : this.#config.rover.DECELERATION;
+                this.#rover.speed += Math.sign(speedDiff) * Math.min(Math.abs(speedDiff), accel * deltaTime);
+                this.#rover.speed = Math.max(0, Math.min(this.#config.rover.MAX_SPEED, this.#rover.speed));
+                
+                const moveDistance = this.#rover.speed * deltaTime * 100;
+                this.#rover.x += Math.cos(this.#rover.heading) * moveDistance;
+                this.#rover.y += Math.sin(this.#rover.heading) * moveDistance;
+                this.#mission.totalDistance += moveDistance / 100;
+
+                this.#rover.tracks.push({ x: this.#rover.x, y: this.#rover.y, alpha: 1.0 });
+                if (this.#rover.tracks.length > this.#config.rover.TRACK_LIMIT) this.#rover.tracks.shift();
+            }
+
+            #reachWaypoint() {
+                const waypointIndex = this.#rover.currentWaypointIndex;
+                if (waypointIndex >= this.#mission.waypoints.length) return;
+                
+                const waypoint = this.#mission.waypoints[waypointIndex];
+                console.log(`📍 WAYPOINT ${waypointIndex + 1} REACHED: ${waypoint.task}`);
+                waypoint.completed = true;
+                this.#mission.completedTasks++;
+                this.#rover.speed = 0;
+                this.#rover.path = [];
+                this.#rover.pathIndex = 0;
+                const taskDuration = waypoint.duration * this.#config.simulation.TASK_DURATION_SCALE;
+                this.#rover.currentTask = { type: waypoint.task, duration: taskDuration, timer: taskDuration, progress: 0 };
+            }
+
+            // --- MISSION CONTROLS ---
+
+            startMission() {
+                if (this.#mission.state !== this.#MISSION_STATE.IDLE) return this.#showAlert('Mission is already active or completed.');
+                if (this.#mission.waypoints.length === 0) return this.#showAlert('No mission waypoints loaded.');
+                if (this.#rover.battery < 20) return this.#showAlert('Battery too low to start mission.');
+                
+                this.#resetAllState();
+                this.loadMissionProfile(this.#dom.missionProfile.value, true);
+
+                this.#mission.state = this.#MISSION_STATE.ACTIVE;
+                this.#timers.missionStartTime = performance.now();
+                this.#startSystemMonitoring();
+                this.#recalculatePath();
+            }
+
+            pauseMission() {
+                if (this.#mission.state === this.#MISSION_STATE.ACTIVE) {
+                    this.#mission.state = this.#MISSION_STATE.PAUSED;
+                    this.#timers.missionPauseTime = performance.now();
+                    this.#mission.realtimeStatus = 'Mission Paused.';
+                } else if (this.#mission.state === this.#MISSION_STATE.PAUSED) {
+                    this.#mission.state = this.#MISSION_STATE.ACTIVE;
+                    this.#timers.missionStartTime += performance.now() - this.#timers.missionPauseTime;
+                }
+            }
+
+            stopMission() {
+                if (this.#mission.state === this.#MISSION_STATE.IDLE || this.#mission.state === this.#MISSION_STATE.COMPLETED) return;
+                this.#mission.state = this.#MISSION_STATE.IDLE;
+                this.#rover.speed = 0;
+                this.#rover.currentTask = { type: null, progress: 0 };
+                this.#mission.realtimeStatus = 'Mission Stopped by user.';
+                this.#clearSystemMonitoring();
+            }
+
+            emergencyStop() {
+                if (this.#mission.state === this.#MISSION_STATE.EMERGENCY_STOP) return;
+                this.#mission.state = this.#MISSION_STATE.EMERGENCY_STOP;
+                this.#rover.speed = 0;
+                this.#rover.currentTask = { type: null, progress: 0 };
+                this.#mission.realtimeStatus = 'EMERGENCY SYSTEM HALT';
+                this.#mission.errors++;
+                this.#showAlert('Emergency stop activated by user.');
+                this.#clearSystemMonitoring();
+            }
+
+            completeMission() { 
+                if (this.#mission.state !== this.#MISSION_STATE.ACTIVE) return;
+                console.log('🎉 MISSION COMPLETED!'); 
+                this.#mission.state = this.#MISSION_STATE.COMPLETED;
+                this.#rover.speed = 0; 
+                this.#mission.realtimeStatus = 'Mission Complete.';
+                
+                if (this.#mission.plannedDistance > 0 && this.#mission.totalDistance > 0) {
+                    const calculatedEfficiency = (this.#mission.plannedDistance / this.#mission.totalDistance) * 100;
+                    this.#mission.efficiency = Math.min(120, Math.round(calculatedEfficiency));
+                } else {
+                    this.#mission.efficiency = 100;
+                }
+
+                this.#showMissionComplete(); 
+                this.#clearSystemMonitoring();
+            }
+
+            resetMission() {
+                this.#resetAllState();
+                this.loadMissionProfile(this.#dom.missionProfile.value);
+            }
+            
+            /**
+             * Sets the height of the analytics panel programmatically.
+             * @param {number} heightInPixels The desired height for the panel.
+             */
+            setAnalyticsPanelHeight(heightInPixels) {
+                const analyticsPanel = document.querySelector('.analytics-panel');
+                if (!analyticsPanel) {
+                    console.error('Analytics panel element not found.');
+                    return;
+                }
+
+                const minHeight = 150;
+                const maxHeight = analyticsPanel.parentElement.offsetHeight - 200;
+                const newHeight = Math.max(minHeight, Math.min(heightInPixels, maxHeight));
+
+                analyticsPanel.style.height = `${newHeight}px`;
+
+                if (this.#chart) {
+                    this.#chart.resize();
+                }
+            }
+
+            #resetRoverToStart() {
+                if (this.#mission.state !== this.#MISSION_STATE.IDLE) {
+                    return this.#showAlert('Cannot reset rover position during an active mission.');
+                }
+
+                if (this.#mission.profile && this.#missionProfiles[this.#mission.profile]) {
+                    const profile = this.#missionProfiles[this.#mission.profile];
+                    const startPoint = profile.waypoints[0];
+
+                    this.#mission.waypoints = JSON.parse(JSON.stringify(profile.waypoints));
+                    this.#rover.x = startPoint.x;
+                    this.#rover.y = startPoint.y;
+                    this.#rover.speed = 0;
+                    this.#rover.heading = 0;
+                    this.#rover.tracks = [];
+                    this.#mission.totalDistance = 0;
+                    this.#rover.currentWaypointIndex = 0;
+                    this.#mission.completedTasks = 0;
+                    this.#viewport.isCentering = true;
+                    this.#mission.realtimeStatus = 'Rover reset to starting position.';
+                } else {
+                    this.#showAlert('No mission profile loaded to determine starting point.');
+                }
+            }
+
+            clearWaypoints() {
+                if (this.#mission.state === this.#MISSION_STATE.ACTIVE || this.#mission.state === this.#MISSION_STATE.PAUSED) return this.#showAlert("Cannot clear waypoints during an active mission.");
+                this.#mission.waypoints = [];
+                this.#rover.currentWaypointIndex = 0;
+            }
+
+            optimizePath() {
+                if (this.#mission.state === this.#MISSION_STATE.ACTIVE || this.#mission.state === this.#MISSION_STATE.PAUSED) return this.#showAlert("Cannot optimize path during an active mission.");
+                if (this.#mission.waypoints.length < 3) return;
+
+                const startPoint = this.#mission.waypoints[0];
+                const unvisited = [...this.#mission.waypoints.slice(1)];
+                const optimized = [startPoint];
+                let current = startPoint;
+
+                while (unvisited.length > 0) {
+                    let nearestIndex = -1;
+                    let nearestDistance = Infinity;
+                    unvisited.forEach((waypoint, index) => {
+                        const distance = this.#getDistance(current, waypoint);
+                        if (distance < nearestDistance) {
+                            nearestDistance = distance;
+                            nearestIndex = index;
+                        }
+                    });
+                    
+                    if (nearestIndex > -1) {
+                        current = unvisited[nearestIndex];
+                        optimized.push(current);
+                        unvisited.splice(nearestIndex, 1);
+                    } else {
+                        break;
+                    }
+                }
+                this.#mission.waypoints = optimized;
+            }
+
+            // --- UI & DATA UPDATES ---
+
+            loadSelectedProfile() { this.loadMissionProfile(this.#dom.missionProfile.value); }
+
+            loadMissionProfile(profileKey, isStarting = false) {
+                const profile = this.#missionProfiles[profileKey];
+                if (!profile) return console.error(`Profile key "${profileKey}" not found.`);
+                
+                if (!isStarting) this.#resetAllState();
+
+                this.#mission.profile = profileKey;
+                this.#mission.waypoints = JSON.parse(JSON.stringify(profile.waypoints));
+                this.#rover.x = profile.waypoints[0].x;
+                this.#rover.y = profile.waypoints[0].y;
+                this.#mission.plannedDistance = this.#calculatePlannedDistance();
+                this.#generateObstacles();
+                this.updateProfileInfo(profileKey);
+            }
+            
+            #updateAndRenderUI() {
+                this.#gatherUiState();
+                
+               Object.keys(this.#uiState).forEach(key => {
+                    const currentValue = this.#uiState[key];
+                    const prevValue = this.#lastUiState ? this.#lastUiState[key] : undefined;
+
+                    if (currentValue !== prevValue) {
+                        const parts = key.split('_');              // e.g., ['progressFill','style','width']
+                        const elementId = parts.shift();           // progressFill
+                        const el = this.#dom[elementId];
+                        if (!el) return;
+
+                        if (parts[0] === 'style' && parts.length >= 2) {
+                            const styleProp = parts.slice(1).join('_'); // width
+                            el.style[styleProp] = currentValue;
+                            return;
+                        }
+
+                        if (parts[0] === 'attr' && parts.length >= 2) {
+                            const attrName = parts.slice(1).join('_').replace(/_/g, '-'); // aria-valuenow
+                            el.setAttribute(attrName, String(currentValue));
+                            return;
+                        }
+
+                        const propName = parts.join('_');
+                        if (propName === 'disabled') {
+                            el.disabled = Boolean(currentValue);
+                        } else {
+                            el[propName] = currentValue;
+                        }
+                    }
+                });
+
+
+                this.#lastUiState = { ...this.#uiState };
+            }
+            
+            #gatherUiState() {
+                const rover = this.#rover;
+                const mission = this.#mission;
+                const systemHealth = this.#systemHealth;
+                const viewport = this.#viewport;
+
+                // --- Mission Control Button States ---
+                this.#uiState.startMissionBtn_disabled = mission.state !== this.#MISSION_STATE.IDLE;
+                this.#uiState.pauseMissionBtn_disabled = !(mission.state === this.#MISSION_STATE.ACTIVE || mission.state === this.#MISSION_STATE.PAUSED);
+                this.#uiState.stopMissionBtn_disabled = mission.state === this.#MISSION_STATE.IDLE || mission.state === this.#MISSION_STATE.COMPLETED;
+                this.#uiState.pauseMissionBtn_innerHTML =
+                    mission.state === this.#MISSION_STATE.PAUSED
+                        ? '<span class="btn-icon">▶</span>Resume'
+                        : '<span class="btn-icon">⏸</span>Pause';
+
+                // --- Mission Status Label ---
+                let statusText = mission.state;
+                let statusClass = 'status--info';
+                if (mission.state === this.#MISSION_STATE.ACTIVE) statusClass = 'status--success';
+                else if (mission.state === this.#MISSION_STATE.PAUSED) statusClass = 'status--warning';
+                else if (mission.state === this.#MISSION_STATE.EMERGENCY_STOP) statusClass = 'status--error';
+
+                this.#uiState.missionStatus_textContent = statusText;
+                this.#uiState.missionStatus_className = `status ${statusClass}`;
+
+                // --- Waypoint Progress ---
+                const completedCount = mission.waypoints.filter(wp => wp.completed).length;
+                this.#uiState.waypointProgress_textContent = `${completedCount} of ${mission.waypoints.length}`;
+
+                // --- Current Task Info ---
+                const task = rover.currentTask;
+                const taskText = task.type
+                    ? `${task.type} (${Math.round(task.progress * 100)}%)`
+                    : mission.state === this.#MISSION_STATE.ACTIVE
+                        ? 'En route...'
+                        : 'Ready to Deploy';
+
+                this.#uiState.currentTask_textContent = taskText;
+                this.#uiState.realtimeStatus_textContent = mission.realtimeStatus;
+
+                // --- System Health ---
+                const health = ((100 - systemHealth.cpu) + (100 - systemHealth.memory) + systemHealth.communication) / 3;
+                let healthStatus = 'OPTIMAL', healthClass = 'status--success';
+                if (health < 75) { healthStatus = 'DEGRADED'; healthClass = 'status--warning'; }
+                if (health < 50) { healthStatus = 'CRITICAL'; healthClass = 'status--error'; }
+                this.#uiState.systemHealth_textContent = healthStatus;
+                this.#uiState.systemHealth_className = `status ${healthClass}`;
+
+                // --- Mission Progress Bar (Below Map) ---
+                const progress = mission.waypoints.length > 0
+                    ? (completedCount / mission.waypoints.length) * 100
+                    : 0;
+
+                this.#uiState.progressFill_style_width = `${progress.toFixed(1)}%`;
+                this.#uiState.progressPercent_textContent = `${Math.round(progress)}%`;
+
+                if (this.#dom.progressFill && this.#dom.progressFill.parentElement) {
+                    this.#dom.progressFill.parentElement.setAttribute('aria-valuenow', String(Math.round(progress)));
+                }
+
+
+                // --- ETA Calculation ---
+                this.#uiState.missionETA_textContent = this.#calculateETA();
+
+                // --- Mission Efficiency ---
+                let efficiency = 100;
+                if (mission.plannedDistance > 0 && mission.totalDistance > 1) {
+                    efficiency = Math.max(
+                        0,
+                        Math.min(120, Math.round((mission.plannedDistance / mission.totalDistance) * 100))
+                    );
+                }
+                this.#uiState.missionEfficiency_textContent =
+                    mission.state === this.#MISSION_STATE.IDLE ? `---%` : `${efficiency}%`;
+
+                // --- Rover Telemetry ---
+                this.#uiState.roverPosition_textContent = `${Math.round(rover.x)}, ${Math.round(rover.y)}`;
+                this.#uiState.roverSpeed_textContent = `${Math.abs(rover.speed).toFixed(2)} m/s`;
+                this.#uiState.roverHeading_textContent = `${String(Math.round(this.#normalizeAngle(rover.heading, true))).padStart(3, '0')}°`;
+                this.#uiState.batteryLevel_textContent = `${Math.round(rover.battery)}%`;
+                this.#uiState.powerConsumption_textContent = `${Math.round(rover.powerConsumption)}W`;
+                this.#uiState.totalDistance_textContent = `${Math.round(mission.totalDistance)}m`;
+                this.#uiState.scaleIndicator_textContent = `${viewport.scale.toFixed(1)}x Zoom`;
+
+                // --- Waypoint List UI ---
+                let waypointHTML = mission.waypoints.map((wp, index) => {
+                    const isActive = index === rover.currentWaypointIndex &&
+                        (mission.state === this.#MISSION_STATE.ACTIVE || mission.state === this.#MISSION_STATE.PAUSED);
+                    const isCompleted = wp.completed;
+
+                    let itemClass = 'waypoint-item' + (isCompleted ? ' completed' : '') + (isActive ? ' active' : '');
+                    const statusIcon = isCompleted ? '✅' : isActive ? '🎯' : '⭕';
+                    const label = index === 0 ? 'S' : index === mission.waypoints.length - 1 ? 'E' : `${index + 1}`;
+
+                    const tooltipText = `${wp.task} | Coords: ${Math.round(wp.x)},${Math.round(wp.y)}`;
+                    return `
+                        <li class="${itemClass}" data-tooltip="${tooltipText}">
+                            <span class="waypoint-number">${label}</span>
+                            <span class="waypoint-status">${statusIcon}</span>
+                        </li>`;
+                }).join('');
+
+                this.#uiState.waypointList_innerHTML = waypointHTML;
+
+                // --- Global Mission Timer ---
+                if (this.#timers.missionStartTime && (mission.state === this.#MISSION_STATE.ACTIVE || mission.state === this.#MISSION_STATE.PAUSED)) {
+                    const elapsed = (
+                        (mission.state === this.#MISSION_STATE.PAUSED ? this.#timers.missionPauseTime : performance.now()) -
+                        this.#timers.missionStartTime
+                    ) / 1000;
+
+                    const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+                    const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+                    const s = String(Math.floor(elapsed % 60)).padStart(2, '0');
+                    this.#uiState.globalTimer_textContent = `${h}:${m}:${s}`;
+                } else if (mission.state === this.#MISSION_STATE.IDLE) {
+                    this.#uiState.globalTimer_textContent = `00:00:00`;
+                }
+            }
+            
+            updateProfileInfo(profileKey) {
+                const profile = this.#missionProfiles[profileKey];
+                if (profile) { this.#dom.profileWaypoints.textContent = `${profile.waypoints.length} locations`; }
+            }
+            
+            #updateSystemHealth() {
+                this.#systemHealth.cpu = Math.max(15, Math.min(95, this.#systemHealth.cpu + (Math.random() - 0.5) * 5));
+                this.#systemHealth.memory = Math.max(25, Math.min(85, this.#systemHealth.memory + (Math.random() - 0.5) * 3));
+                this.#systemHealth.temperature = Math.max(25, Math.min(45, this.#systemHealth.temperature + (Math.random() - 0.5) * 2));
+                this.#systemHealth.communication = Math.max(75, Math.min(100, this.#systemHealth.communication + (Math.random() - 0.4) * 4));
+            }
+
+            #updatePowerSystems(deltaTime) {
+                const { BASE, MOVEMENT_FACTOR, SYSTEMS, TURN_FACTOR } = this.#config.mission.BATTERY_DRAIN;
+                const movementConsumption = (Math.abs(this.#rover.speed) / this.#config.rover.MAX_SPEED) * MOVEMENT_FACTOR;
+                const systemsConsumption = Object.values(this.#sensors).reduce((sum, s) => sum + (s.active ? s.power : 0), 0) * SYSTEMS;
+                
+                const headingChange = Math.abs(this.#normalizeAngle(this.#rover.heading - this.#lastHeading));
+                const turningConsumption = (headingChange / (this.#config.rover.TURNING_RATE * deltaTime)) * TURN_FACTOR;
+                this.#lastHeading = this.#rover.heading;
+
+                this.#rover.battery = Math.max(0, this.#rover.battery - (BASE + movementConsumption + systemsConsumption + turningConsumption) * deltaTime);
+                this.#rover.powerConsumption = 110 + (movementConsumption / MOVEMENT_FACTOR) * 200 + (turningConsumption / TURN_FACTOR) * 50;
+                if (this.#rover.battery <= 0) { this.emergencyStop(); this.#showAlert('Battery depleted. Mission aborted.'); }
+            }
+
+            #updateRoverAnimation(deltaTime) {
+                this.#rover.wheelRotation += this.#rover.speed * deltaTime;
+                const tFactor = Math.sin(performance.now() * 0.002) * (Math.abs(this.#rover.speed) / this.#config.rover.MAX_SPEED);
+                this.#rover.suspensionOffset = this.#rover.suspensionOffset * 0.9 + tFactor * 4 * 0.1;
+            }
+
+            // --- DRAWING METHODS ---
+
+            #draw() {
+                if (!this.#ctx) return;
+                const dpr = window.devicePixelRatio || 1;
+                const canvasWidth = this.#canvas.width / dpr;
+                const canvasHeight = this.#canvas.height / dpr;
+
+                this.#ctx.fillStyle = '#010409';
+                this.#ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+                this.#ctx.save();
+                
+                if (this.#viewport.isCentering) {
+                    this.#viewport.x = canvasWidth / 2 - this.#rover.x * this.#viewport.scale;
+                    this.#viewport.y = canvasHeight / 2 - this.#rover.y * this.#viewport.scale;
+                }
+                
+                this.#drawParallaxBackground();
+                
+                this.#ctx.translate(this.#viewport.x, this.#viewport.y);
+                this.#ctx.scale(this.#viewport.scale, this.#viewport.scale);
+                
+                this.#drawGrid(canvasWidth, canvasHeight);
+                this.#drawRoverTracks();
+                this.#drawCalculatedPath();
+                this.#drawWaypointPath();
+                this.#drawWaypoints();
+                this.#drawObstacles();
+                this.#drawDetailedRover();
+                
+                if (this.#rover.currentTask.type) {
+                    this.#drawTaskAnimation();
+                }
+                
+                this.#ctx.restore();
+            }
+
+            #drawParallaxBackground() {
+                const ctx = this.#ctx;
+                const viewport = this.#viewport;
+                const parallax = (layer, factor, color) => {
+                    ctx.save();
+                    ctx.translate(viewport.x * factor, viewport.y * factor);
+                    ctx.fillStyle = color;
+                    layer.forEach(feature => {
+                        ctx.beginPath();
+                        ctx.arc(feature.x, feature.y, feature.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    ctx.restore();
+                };
+                
+                parallax(this.#groundFeatures.layer2, 0.2, 'rgba(200, 200, 220, 0.05)');
+                parallax(this.#groundFeatures.layer1, 0.5, 'rgba(200, 200, 220, 0.1)');
+            }
+            
+            #drawGrid(canvasWidth, canvasHeight) {
+                const ctx = this.#ctx; const viewport = this.#viewport;
+                ctx.strokeStyle = 'rgba(var(--color-border-rgb), 0.5)'; ctx.lineWidth = 0.5 / viewport.scale;
+                const gridSize = 50;
+
+                const viewLeft = -viewport.x / viewport.scale;
+                const viewTop = -viewport.y / viewport.scale;
+                const viewRight = viewLeft + canvasWidth / viewport.scale;
+                const viewBottom = viewTop + canvasHeight / viewport.scale;
+
+                const startX = Math.floor(viewLeft / gridSize) * gridSize;
+                const startY = Math.floor(viewTop / gridSize) * gridSize;
+
+                for (let x = startX; x < viewRight; x += gridSize) { ctx.beginPath(); ctx.moveTo(x, viewTop); ctx.lineTo(x, viewBottom); ctx.stroke(); }
+                for (let y = startY; y < viewBottom; y += gridSize) { ctx.beginPath(); ctx.moveTo(viewLeft, y); ctx.lineTo(viewRight, y); ctx.stroke(); }
+            }
+            
+            #drawObstacles() {
+                this.#obstacles.forEach(ob => {
+                    this.#ctx.save();
+                    
+                    this.#ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; 
+                    this.#ctx.beginPath(); 
+                    this.#ctx.ellipse(ob.x + 3 / this.#viewport.scale, ob.y + 3 / this.#viewport.scale, ob.radius, ob.radius * 0.6, 0, 0, 2 * Math.PI); 
+                    this.#ctx.fill();
+                    
+                    switch(ob.obstacleType) {
+                        case 'rock':
+                            const g_rock = this.#ctx.createRadialGradient(ob.x - ob.radius * 0.4, ob.y - ob.radius * 0.4, 0, ob.x, ob.y, ob.radius);
+                            g_rock.addColorStop(0, '#8B8B8B'); 
+                            g_rock.addColorStop(1, '#5A5A5A');
+                            this.#ctx.fillStyle = g_rock;
+                            this.#ctx.beginPath();
+                            this.#ctx.moveTo(ob.shape[0].x, ob.shape[0].y);
+                            for (let i = 1; i < ob.shape.length; i++) {
+                                this.#ctx.lineTo(ob.shape[i].x, ob.shape[i].y);
+                            }
+                            this.#ctx.closePath();
+                            this.#ctx.fill();
+                            break;
+                        case 'crater':
+                            const g_crater = this.#ctx.createRadialGradient(ob.x, ob.y, ob.radius * 0.7, ob.x, ob.y, ob.radius);
+                            g_crater.addColorStop(0, '#2a2015'); 
+                            g_crater.addColorStop(1, '#4a3525');
+                            this.#ctx.fillStyle = g_crater; 
+                            this.#ctx.beginPath(); 
+                            this.#ctx.arc(ob.x, ob.y, ob.radius, 0, 2 * Math.PI); 
+                            this.#ctx.fill();
+                            this.#ctx.strokeStyle = 'rgba(0,0,0,0.4)'; 
+                            this.#ctx.lineWidth = 3 / this.#viewport.scale; 
+                            this.#ctx.stroke();
+                            break;
+                        case 'bump':
+                            const g_bump = this.#ctx.createRadialGradient(ob.x - ob.radius * 0.3, ob.y - ob.radius * 0.3, 0, ob.x, ob.y, ob.radius);
+                            g_bump.addColorStop(0, 'rgba(210, 180, 140, 0.4)'); 
+                            g_bump.addColorStop(1, 'rgba(193, 154, 107, 0.2)');
+                            this.#ctx.fillStyle = g_bump; 
+                            this.#ctx.beginPath(); 
+                            this.#ctx.arc(ob.x, ob.y, ob.radius, 0, 2 * Math.PI); 
+                            this.#ctx.fill();
+                            break;
+                    }
+                    this.#ctx.restore();
+                });
+            }
+
+            #drawRoverTracks() {
+                this.#rover.tracks.forEach(track => {
+                    track.alpha -= 0.005;
+                    if (track.alpha > 0) {
+                        this.#ctx.fillStyle = `rgba(205, 133, 63, ${track.alpha * 0.3})`;
+                        this.#ctx.beginPath(); this.#ctx.arc(track.x, track.y, 2, 0, 2 * Math.PI); this.#ctx.fill();
+                    }
+                });
+                this.#rover.tracks = this.#rover.tracks.filter(t => t.alpha > 0);
+            }
+
+            #drawWaypointPath() {
+                if (this.#mission.waypoints.length < 2) return;
+                this.#ctx.strokeStyle = 'rgba(var(--color-primary-rgb), 0.3)'; this.#ctx.lineWidth = 1 / this.#viewport.scale; this.#ctx.setLineDash([5 / this.#viewport.scale, 5 / this.#viewport.scale]);
+                this.#ctx.beginPath(); this.#ctx.moveTo(this.#mission.waypoints[0].x, this.#mission.waypoints[0].y);
+                for (let i = 1; i < this.#mission.waypoints.length; i++) {
+                    const wp = this.#mission.waypoints[i];
+                    this.#ctx.lineTo(wp.x, wp.y);
+                }
+                this.#ctx.stroke(); this.#ctx.setLineDash([]);
+            }
+
+            #drawCalculatedPath() {
+                if (!this.#rover.path || this.#rover.path.length < 2) return;
+                this.#ctx.strokeStyle = 'rgba(var(--color-warning-rgb), 0.7)';
+                this.#ctx.lineWidth = 2 / this.#viewport.scale;
+                this.#ctx.beginPath();
+                this.#ctx.moveTo(this.#rover.x, this.#rover.y);
+                for (let i = this.#rover.pathIndex; i < this.#rover.path.length; i++) {
+                    this.#ctx.lineTo(this.#rover.path[i].x, this.#rover.path[i].y);
+                }
+                this.#ctx.stroke();
+            }
+
+            #drawWaypoints() {
+                this.#mission.waypoints.forEach((waypoint, index) => {
+                    const isActive = index === this.#rover.currentWaypointIndex && this.#mission.state !== this.#MISSION_STATE.IDLE && this.#mission.state !== this.#MISSION_STATE.COMPLETED;
+                    const color = waypoint.completed ? 'rgb(var(--color-success-rgb))' : isActive ? 'rgb(var(--color-warning-rgb))' : 'rgb(var(--color-info-rgb))';
+                    
+                    if (waypoint.adjusted && waypoint.originalX !== undefined) {
+                        const ctx = this.#ctx;
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(var(--color-error-rgb), 0.8)';
+                        ctx.lineWidth = 1.5 / this.#viewport.scale;
+                        ctx.setLineDash([3 / this.#viewport.scale, 3 / this.#viewport.scale]);
+                        ctx.beginPath();
+                        ctx.moveTo(waypoint.originalX, waypoint.originalY);
+                        ctx.lineTo(waypoint.x, waypoint.y);
+                        ctx.stroke();
+                        
+                        ctx.lineWidth = 2 / this.#viewport.scale;
+                        ctx.beginPath();
+                        ctx.moveTo(waypoint.originalX - 4 / this.#viewport.scale, waypoint.originalY - 4 / this.#viewport.scale);
+                        ctx.lineTo(waypoint.originalX + 4 / this.#viewport.scale, waypoint.originalY + 4 / this.#viewport.scale);
+                        ctx.moveTo(waypoint.originalX + 4 / this.#viewport.scale, waypoint.originalY - 4 / this.#viewport.scale);
+                        ctx.lineTo(waypoint.originalX - 4 / this.#viewport.scale, waypoint.originalY + 4 / this.#viewport.scale);
+                        ctx.stroke();
+                        
+                        ctx.restore();
+                    }
+
+                    this.#ctx.fillStyle = color; this.#ctx.strokeStyle = '#fff'; this.#ctx.lineWidth = 2 / this.#viewport.scale;
+                    this.#ctx.beginPath(); this.#ctx.arc(waypoint.x, waypoint.y, 8 / this.#viewport.scale, 0, 2 * Math.PI); this.#ctx.fill(); this.#ctx.stroke();
+                    this.#ctx.fillStyle = '#fff'; this.#ctx.font = `bold ${10 / this.#viewport.scale}px sans-serif`; this.#ctx.textAlign = 'center'; this.#ctx.textBaseline = 'middle';
+                    
+                    if (index === 0 || index === this.#mission.waypoints.length - 1) {
+                        const label = index === 0 ? "START" : "END";
+                        this.#ctx.font = `bold ${12 / this.#viewport.scale}px Inter, sans-serif`;
+                        this.#ctx.textAlign = 'center';
+                        this.#ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                        this.#ctx.fillText(label, waypoint.x, waypoint.y - 15 / this.#viewport.scale);
+                    } 
+
+                    if (isActive) {
+                        const pulseRadius = (12 + Math.sin(performance.now() * 0.005) * 4) / this.#viewport.scale;
+                        this.#ctx.strokeStyle = 'rgba(var(--color-warning-rgb), 0.7)'; this.#ctx.lineWidth = 1.5 / this.#viewport.scale;
+                        this.#ctx.beginPath(); this.#ctx.arc(waypoint.x, waypoint.y, pulseRadius, 0, 2 * Math.PI); this.#ctx.stroke();
+                    }
+                });
+            }
+            
+            #drawDetailedRover() {
+                const ctx = this.#ctx; const rover = this.#rover; const config = this.#config;
+                const { width, height } = config.rover.SIZE;
+                ctx.save();
+                ctx.translate(rover.x, rover.y);
+                ctx.rotate(rover.heading);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 8, width / 2, height / 2.5, 0, 0, 2 * Math.PI); ctx.fill();
+                ctx.translate(0, rover.suspensionOffset);
+                this.#drawRoverWheels(ctx, width, height, rover.wheelRotation);
+
+                const g = ctx.createLinearGradient(0, -height / 2, 0, height / 2); g.addColorStop(0, '#aab3bd'); g.addColorStop(1, '#67717c');
+                ctx.fillStyle = g; ctx.fillRect(-width / 2, -height / 2, width, height);
+                ctx.strokeStyle = '#e1e4e8'; ctx.lineWidth = 1 / this.#viewport.scale; ctx.strokeRect(-width / 2, -height / 2, width, height);
+
+                ctx.fillStyle = '#444c56'; ctx.fillRect(-width / 2 + 5, -height / 2 + 5, width - 10, 4);
+                ctx.fillStyle = '#22272e'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 2 * Math.PI); ctx.fill();
+
+                ctx.strokeStyle = '#b1bac4'; ctx.lineWidth = 2 / this.#viewport.scale; ctx.beginPath(); ctx.moveTo(-width / 2 + 5, -height / 2); ctx.lineTo(-width / 2 + 2, -height / 2 - 15); ctx.stroke();
+                ctx.fillStyle = '#e1e4e8'; ctx.beginPath(); ctx.arc(-width / 2 + 2, -height / 2 - 15, 2, 0, 2 * Math.PI); ctx.fill();
+
+                ctx.restore();
+            }
+            
+            #drawRoverWheels(ctx, chassisWidth, chassisHeight, rotation) {
+                const wheelRadius = 7, wheelWidth = 5;
+                const positions = [ { x: -chassisWidth * 0.4, y: -chassisHeight * 0.6 }, { x: 0, y: -chassisHeight * 0.6 }, { x: chassisWidth * 0.4, y: -chassisHeight * 0.6 }, { x: -chassisWidth * 0.4, y: chassisHeight * 0.6 }, { x: 0, y: chassisHeight * 0.6 }, { x: chassisWidth * 0.4, y: chassisHeight * 0.6 }, ];
+                
+                positions.forEach(pos => {
+                    ctx.save(); ctx.translate(pos.x, pos.y);
+                    ctx.fillStyle = '#22272e'; ctx.fillRect(-wheelWidth / 2, -wheelRadius, wheelWidth, wheelRadius * 2);
+                    
+                    ctx.strokeStyle = '#444c56'; ctx.lineWidth = 1 / this.#viewport.scale;
+                    const treadOffset = (rotation * 10) % 5;
+                    for(let i = -wheelRadius; i <= wheelRadius; i += 5) {
+                        ctx.beginPath(); ctx.moveTo(-wheelWidth/2, i + treadOffset - 2.5); ctx.lineTo(wheelWidth/2, i + treadOffset - 2.5); ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+            }
+
+            #drawTaskAnimation() {
+                const ctx = this.#ctx; const rover = this.#rover; const viewport = this.#viewport;
+                const { type, progress } = rover.currentTask;
+                if (!type) return;
+                ctx.save(); ctx.translate(rover.x, rover.y);
+                if (type.includes("Scan") || type.includes("Imaging") || type.includes("Analysis")) {
+                    const angle = performance.now() * 0.002;
+                    const beamAngle = Math.sin(angle) * Math.PI / 4;
+                    const beamLength = 40 / viewport.scale;
+                    ctx.strokeStyle = 'rgba(var(--color-primary-rgb), 0.5)'; ctx.lineWidth = 2 / viewport.scale;
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(beamAngle) * beamLength, Math.sin(beamAngle) * beamLength); ctx.stroke();
+                } else {
+                    ctx.strokeStyle = 'rgba(var(--color-warning-rgb), 0.8)'; ctx.lineWidth = 2 / viewport.scale;
+                    ctx.beginPath(); ctx.arc(0, 0, 15 / viewport.scale, 0, 2 * Math.PI * progress); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // --- CANVAS INTERACTION & VIEWPORT ---
+
+            #handleCanvasMouseMove(e) {
+                const rect = this.#canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+                
+                const worldX = (mouseX - this.#viewport.x) / this.#viewport.scale;
+                const worldY = (mouseY - this.#viewport.y) / this.#viewport.scale;
+                this.#dom.mouseCoords.textContent = `Cursor: ${Math.round(worldX)}, ${Math.round(worldY)}`;
+                
+                if (this.#isPanning) {
+                    this.#viewport.isCentering = false;
+                    const dx = mouseX - this.#lastMousePos.x;
+                    const dy = mouseY - this.#lastMousePos.y;
+                    this.#viewport.x += dx;
+                    this.#viewport.y += dy;
+                }
+                this.#lastMousePos = { x: mouseX, y: mouseY };
+            }
+
+            #handleCanvasMouseDown(e) {
+                this.#isPanning = true;
+                this.#lastMousePos = { x: e.clientX - this.#canvas.getBoundingClientRect().left, y: e.clientY - this.#canvas.getBoundingClientRect().top };
+            }
+
+            #handleCanvasMouseUp() {
+                this.#isPanning = false;
+            }
+
+            #handleCanvasWheel(e) {
+                e.preventDefault();
+                this.#viewport.isCentering = false;
+                const { MIN_ZOOM, MAX_ZOOM, ZOOM_SENSITIVITY } = this.#config.viewport;
+                const zoomAmount = e.deltaY * ZOOM_SENSITIVITY;
+                const oldScale = this.#viewport.scale;
+                
+                this.#viewport.scale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, oldScale - zoomAmount));
+
+                const rect = this.#canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+                
+                this.#viewport.x = mouseX - (mouseX - this.#viewport.x) * (this.#viewport.scale / oldScale);
+                this.#viewport.y = mouseY - (mouseY - this.#viewport.y) * (this.#viewport.scale / oldScale);
+            }
+            
+            // --- UTILITIES & MODALS ---
+
+            #showLoading() { this.#dom.loadingOverlay?.classList.remove('hidden'); this.#dom.loadingOverlay?.setAttribute('aria-busy', 'true'); }
+            #hideLoading() { setTimeout(() => { this.#dom.loadingOverlay?.classList.add('hidden'); this.#dom.loadingOverlay?.setAttribute('aria-busy', 'false'); }, 500); }
+            #showModal(modalId) { this.#dom[modalId]?.classList.add('visible'); }
+            #hideModal(modalId) { this.#dom[modalId]?.classList.remove('visible'); }
+            #showAlert(message) {
+                if (this.#dom.emergencyMessage) this.#dom.emergencyMessage.textContent = message;
+                this.#showModal('emergencyModal');
+            }
+            #showMissionComplete() {
+                if(!this.#timers.missionStartTime) return;
+                const missionTime = (performance.now() - this.#timers.missionStartTime) / 1000;
+                const h = String(Math.floor(missionTime / 3600)).padStart(2, '0');
+                const m = String(Math.floor((missionTime % 3600) / 60)).padStart(2, '0');
+                const s = String(Math.floor(missionTime % 60)).padStart(2, '0');
+                this.#dom.completedWaypoints.textContent = this.#mission.waypoints.length;
+                this.#dom.completedDistance.textContent = `${Math.round(this.#mission.totalDistance)}m`;
+                this.#dom.completedTime.textContent = `${h}:${m}:${s}`;
+                this.#dom.completedEfficiency.textContent = `${this.#mission.efficiency}%`;
+                this.#showModal('successModal');
+            }
+            
+            #generateGroundFeatures() {
+                const createFeatures = (count, area) => Array.from({ length: count }, () => ({
+                    x: (Math.random() - 0.5) * area,
+                    y: (Math.random() - 0.5) * area,
+                    size: Math.random() * 1.5 + 0.5
+                }));
+                this.#groundFeatures.layer1 = createFeatures(200, 4000);
+                this.#groundFeatures.layer2 = createFeatures(100, 6000);
+            }
+
+            // --- CHART & TELEMETRY ---
+
+            #resetTelemetryData() {
+                this.#telemetryData = {
+                    mission_progress: { labels: [], datasets: [{ label: 'Distance (m)', data: [], borderColor: '#58a6ff', fill: true }, { label: 'Speed (m/s)', data: [], borderColor: '#3fb950', fill: true }] },
+                    system_health: { labels: [], datasets: [{ label: 'CPU (%)', data: [], borderColor: '#f78166', fill: true }, { label: 'Memory (%)', data: [], borderColor: '#db61a2', fill: true }, { label: 'Temp (°C)', data: [], borderColor: '#a371f7', fill: true }] },
+                    power_consumption: { labels: [], datasets: [{ label: 'Power (W)', data: [], borderColor: '#ffab70', fill: true }, { label: 'Battery (%)', data: [], borderColor: '#f0d553', fill: true }] },
+                    environmental: { labels: [], datasets: [{ label: 'Temp (°C)', data: [], borderColor: '#79c0ff', fill: true }, { label: 'Irradiance', data: [], borderColor: '#d29922', fill: true }] }
+                };
+            }
+            
+            #createGradient(color) {
+                if (!this.#chart || !this.#chart.ctx) return color;
+                const ctx = this.#chart.ctx;
+                const gradient = ctx.createLinearGradient(0, 0, 0, this.#dom.telemetryChart.clientHeight);
+                
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(color);
+                if (!result) return `rgba(88, 166, 255, 0.1)`;
+                const r = parseInt(result[1], 16);
+                const g = parseInt(result[2], 16);
+                const b = parseInt(result[3], 16);
+
+                gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.4)`);
+                gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+                return gradient;
+            }
+
+            #updateChart(chartType) {
+                if (!this.#chart || !this.#telemetryData[chartType]) return;
+                const data = this.#telemetryData[chartType];
+                this.#chart.data.labels = [...data.labels];
+                this.#chart.data.datasets = data.datasets.map(d => ({
+                    ...d,
+                    backgroundColor: this.#createGradient(d.borderColor),
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    borderWidth: 1.5,
+                }));
+                this.#chart.update('none');
+            }
+
+            #updateTelemetryData() {
+                const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
+                Object.values(this.#telemetryData).forEach(data => {
+                    if (data.labels.length >= this.#config.chart.MAX_DATA_POINTS) {
+                        data.labels.shift();
+                        data.datasets.forEach(d => d.data.shift());
+                    }
+                    data.labels.push(timestamp);
+                });
+
+                this.#telemetryData.mission_progress.datasets[0].data.push(this.#mission.totalDistance);
+                this.#telemetryData.mission_progress.datasets[1].data.push(this.#rover.speed);
+                this.#telemetryData.system_health.datasets[0].data.push(this.#systemHealth.cpu);
+                this.#telemetryData.system_health.datasets[1].data.push(this.#systemHealth.memory);
+                this.#telemetryData.system_health.datasets[2].data.push(this.#systemHealth.temperature);
+                this.#telemetryData.power_consumption.datasets[0].data.push(this.#rover.powerConsumption);
+                this.#telemetryData.power_consumption.datasets[1].data.push(this.#rover.battery);
+                this.#telemetryData.environmental.datasets[0].data.push(this.#environment.temperature);
+                this.#telemetryData.environmental.datasets[1].data.push(this.#environment.solarIrradiance);
+                
+                this.#updateChart(this.#dom.chartTypeSelect.value);
+            }
+
+            #handleResize() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = this.#canvas.parentElement.getBoundingClientRect();
+                this.#canvas.width = rect.width * dpr;
+                this.#canvas.height = rect.height * dpr;
+                this.#ctx.scale(dpr, dpr);
+                this.#draw();
+            }
+
+            // --- MATH, GEOMETRY & PATHFINDING ---
+
+            #getDistance(p1, p2) { return Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2); }
+
+            #getDistanceSq(p1, p2) { return (p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2; }
+
+            #getTargetHeading(p1, p2) { return Math.atan2(p2.y - p1.y, p2.x - p1.x); }
+            
+            #normalizeAngle(angle, inDegrees = false) {
+                const twoPi = Math.PI * 2;
+                let normalized = angle % twoPi;
+                if (normalized < -Math.PI) normalized += twoPi;
+                if (normalized > Math.PI) normalized -= twoPi;
+                return inDegrees ? (normalized * 180 / Math.PI + 360) % 360 : normalized;
+            }
+
+            #calculatePlannedDistance(waypoints = this.#mission.waypoints) {
+                if (waypoints.length < 2) return 0;
+                let distance = 0;
+                for (let i = 0; i < waypoints.length - 1; i++) {
+                    distance += this.#getDistance(waypoints[i], waypoints[i+1]);
+                }
+                return Math.round(distance);
+            }
+            
+            #calculateETA() {
+                const mission = this.#mission;
+                const rover = this.#rover;
+                if (mission.state !== this.#MISSION_STATE.ACTIVE || mission.waypoints.length <= rover.currentWaypointIndex) {
+                    return '--:--:--';
+                }
+
+                let remainingDistance = 0;
+                const currentPos = { x: rover.x, y: rover.y };
+                const nextWaypoint = mission.waypoints[rover.currentWaypointIndex];
+                
+                remainingDistance += this.#getDistance(currentPos, nextWaypoint);
+
+                for (let i = rover.currentWaypointIndex; i < mission.waypoints.length - 1; i++) {
+                    remainingDistance += this.#getDistance(mission.waypoints[i], mission.waypoints[i+1]);
+                }
+
+                let remainingTaskTimeMs = 0;
+                if (rover.currentTask.type && rover.currentTask.timer > 0) {
+                    remainingTaskTimeMs += rover.currentTask.timer;
+                }
+                for (let i = rover.currentWaypointIndex + 1; i < mission.waypoints.length; i++) {
+                    remainingTaskTimeMs += mission.waypoints[i].duration * this.#config.simulation.TASK_DURATION_SCALE;
+                }
+
+                const cruiseSpeed = this.#config.rover.CRUISE_SPEED;
+                if (cruiseSpeed <= 0) return '∞';
+
+                const travelTimeSeconds = remainingDistance / cruiseSpeed;
+                const totalEtaSeconds = travelTimeSeconds + (remainingTaskTimeMs / 1000);
+
+                if (isFinite(totalEtaSeconds) && totalEtaSeconds > 0) {
+                    const h = String(Math.floor(totalEtaSeconds / 3600)).padStart(2, '0');
+                    const m = String(Math.floor((totalEtaSeconds % 3600) / 60)).padStart(2, '0');
+                    const s = String(Math.floor(totalEtaSeconds % 60)).padStart(2, '0');
+                    return `${h}:${m}:${s}`;
+                }
+                return '--:--:--';
+            }
+
+            #handleEnvironmentChange() {
+                if (this.#mission.state !== this.#MISSION_STATE.IDLE) {
+                    this.#showAlert("Environment can only be changed before a mission starts.");
+                    return; 
+                }
+                this.#generateObstacles();
+            }
+
+            #generateObstacles() {
+                this.#obstacles = [];
+                if (!this.#dom.obstacleCount || !this.#dom.environmentType || this.#mission.waypoints.length < 2) {
+                    this.#buildGrid();
+                    return;
+                }
+
+                const totalObstacles = parseInt(this.#dom.obstacleCount.value, 10);
+                const type = this.#dom.environmentType.value;
+                const waypoints = this.#mission.waypoints;
+                
+                let obstaclesPlaced = 0;
+                let attempts = 0; 
+                
+                while(obstaclesPlaced < totalObstacles && attempts < totalObstacles * 20) {
+                    attempts++;
+                    const segmentIndex = Math.floor(Math.random() * (waypoints.length - 1));
+                    const startPoint = waypoints[segmentIndex];
+                    const endPoint = waypoints[segmentIndex + 1];
+
+                    const segmentLength = this.#getDistance(startPoint, endPoint);
+                    if (segmentLength < 50) continue;
+
+                    const t = 0.2 + Math.random() * 0.6;
+                    const pointOnPath = {
+                        x: startPoint.x + t * (endPoint.x - startPoint.x),
+                        y: startPoint.y + t * (endPoint.y - startPoint.y)
+                    };
+
+                    const dirX = endPoint.x - startPoint.x;
+                    const dirY = endPoint.y - startPoint.y;
+                    const perpX = -dirY / segmentLength;
+                    const perpY = dirX / segmentLength;
+                    const offsetDistance = (Math.random() - 0.5) * 120;
+                    let radius, obstacleType;
+                    const rand = Math.random();
+
+                    if (type === 'crater_field') {
+                        radius = Math.random() * 20 + 20;
+                        if (rand < 0.7) obstacleType = 'crater';
+                        else if (rand < 0.9) obstacleType = 'bump';
+                        else obstacleType = 'rock';
+                    } else if (type === 'sandy_dunes') {
+                        radius = Math.random() * 30 + 25;
+                        if (rand < 0.8) obstacleType = 'bump';
+                        else if (rand < 0.95) obstacleType = 'crater';
+                        else obstacleType = 'rock';
+                    } else { // rocky_plains
+                        radius = Math.random() * 15 + 10;
+                        if (rand < 0.5) obstacleType = 'rock';
+                        else if (rand < 0.8) obstacleType = 'bump';
+                        else obstacleType = 'crater';
+                    }
+                    
+                    const x = pointOnPath.x + perpX * offsetDistance;
+                    const y = pointOnPath.y + perpY * offsetDistance;
+
+                    let isOverlapping = false;
+                    for(const existingOb of this.#obstacles) {
+                        const dist = this.#getDistance({x,y}, existingOb);
+                        if(dist < existingOb.radius + radius + 20) {
+                            isOverlapping = true;
+                            break;
+                        }
+                    }
+
+                    if(isOverlapping) continue;
+
+                    const newObstacle = { x, y, radius, obstacleType };
+                    if (obstacleType === 'rock') {
+                        newObstacle.shape = [];
+                        const points = 8;
+                        for (let i = 0; i < points; i++) {
+                            const angle = i * (Math.PI * 2 / points);
+                            const r = newObstacle.radius * (0.8 + Math.random() * 0.2);
+                            newObstacle.shape.push({
+                                x: newObstacle.x + Math.cos(angle) * r,
+                                y: newObstacle.y + Math.sin(angle) * r
+                            });
+                        }
+                    }
+
+                    this.#obstacles.push(newObstacle);
+                    obstaclesPlaced++;
+                }
+                
+                this.#buildGrid();
+            }
+
+            #recalculatePath() {
+                if (this.#rover.currentWaypointIndex >= this.#mission.waypoints.length) return;
+                const start = { x: this.#rover.x, y: this.#rover.y };
+                const end = this.#mission.waypoints[this.#rover.currentWaypointIndex];
+                
+                this.#mission.realtimeStatus = `Calculating path to Waypoint ${this.#rover.currentWaypointIndex + 1}...`;
+                
+                let rawPath = this.#findPath(start, end);
+
+                if (rawPath) {
+                    const simplifiedPath = this.#simplifyPath(rawPath);
+                    this.#rover.path = simplifiedPath;
+                    this.#rover.pathIndex = 0;
+                } else {
+                    console.warn(`Path to original WP ${this.#rover.currentWaypointIndex + 1} is blocked. Searching for an alternative.`);
+                    this.#mission.realtimeStatus = `Path blocked, finding alternative...`;
+                    
+                    const { GRID_SIZE } = this.#config.pathfinding;
+                    const endJ = Math.floor(end.x / GRID_SIZE);
+                    const endI = Math.floor(end.y / GRID_SIZE);
+                    const originalEndNode = this.#pathfindingGrid[endI]?.[endJ];
+
+                    if (originalEndNode) {
+                        const alternateTargetNode = this.#findAlternateTarget(originalEndNode);
+                        if (alternateTargetNode) {
+                            const newEnd = { x: alternateTargetNode.x, y: alternateTargetNode.y };
+                            this.#mission.realtimeStatus = `Rerouting to adjusted Waypoint ${this.#rover.currentWaypointIndex + 1}`;
+                            
+                            const waypoint = this.#mission.waypoints[this.#rover.currentWaypointIndex];
+                            if(!waypoint.adjusted){
+                                waypoint.originalX = waypoint.x;
+                                waypoint.originalY = waypoint.y;
+                            }
+                            waypoint.x = newEnd.x;
+                            waypoint.y = newEnd.y;
+                            waypoint.adjusted = true;
+                            
+                            rawPath = this.#findPath(start, newEnd);
+                            if (rawPath) {
+                                const simplifiedPath = this.#simplifyPath(rawPath);
+                                this.#rover.path = simplifiedPath;
+                                this.#rover.pathIndex = 0;
+                                return;
+                            }
+                        }
+                    }
+
+                    this.#mission.realtimeStatus = `Path to WP ${this.#rover.currentWaypointIndex + 1} is blocked!`;
+                    this.#showAlert(`Cannot find a path to Waypoint ${this.#rover.currentWaypointIndex + 1}.`);
+                    this.pauseMission();
+                }
+            }
+
+            #findAlternateTarget(endNode) {
+                const grid = this.#pathfindingGrid;
+                const maxSearchRadius = 10;
+
+                for (let radius = 1; radius <= maxSearchRadius; radius++) {
+                    for (let i = -radius; i <= radius; i++) {
+                        for (let j = -radius; j <= radius; j++) {
+                            if (Math.abs(i) !== radius && Math.abs(j) !== radius) continue;
+
+                            const checkI = endNode.i + i;
+                            const checkJ = endNode.j + j;
+
+                            if (grid[checkI] && grid[checkI][checkJ]) {
+                                const alternateNode = grid[checkI][checkJ];
+                                if (alternateNode.cost !== Infinity) {
+                                    return alternateNode;
+                                }
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+            
+            #simplifyPath(path) {
+                if (!path || path.length < 3) return path;
+                const newPath = [path[0]];
+                let lastKeyframeIndex = 0;
+                for (let i = 2; i < path.length; i++) {
+                    if (!this.#isLineClear(path[lastKeyframeIndex], path[i])) {
+                        newPath.push(path[i - 1]);
+                        lastKeyframeIndex = i - 1;
+                    }
+                }
+                newPath.push(path[path.length - 1]);
+                return newPath;
+            }
+
+            #isLineClear(p1, p2) {
+                const roverRadius = this.#config.rover.SIZE.width / 2;
+                for (const obstacle of this.#obstacles) {
+                    if (obstacle.obstacleType !== 'rock') continue;
+                    const distSq = this.#distanceToSegmentSquared(p1, p2, obstacle);
+                    const totalRadius = obstacle.radius + roverRadius;
+                    if (distSq < totalRadius * totalRadius) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            #distanceToSegmentSquared(p1, p2, c) {
+                const l2 = this.#getDistanceSq(p1, p2);
+                if (l2 === 0) return this.#getDistanceSq(p1, c);
+                let t = ((c.x - p1.x) * (p2.x - p1.x) + (c.y - p1.y) * (p2.y - p1.y)) / l2;
+                t = Math.max(0, Math.min(1, t));
+                const projection = {
+                    x: p1.x + t * (p2.x - p1.x),
+                    y: p1.y + t * (p2.y - p1.y)
+                };
+                return this.#getDistanceSq(c, projection);
+            }
+
+            #buildGrid() {
+                const { GRID_SIZE, AREA_WIDTH, AREA_HEIGHT } = this.#config.pathfinding;
+                const cols = Math.ceil(AREA_WIDTH / GRID_SIZE);
+                const rows = Math.ceil(AREA_HEIGHT / GRID_SIZE);
+                this.#pathfindingGrid = new Array(rows);
+
+                for (let i = 0; i < rows; i++) {
+                    this.#pathfindingGrid[i] = new Array(cols);
+                    for (let j = 0; j < cols; j++) {
+                        const worldX = j * GRID_SIZE + GRID_SIZE / 2;
+                        const worldY = i * GRID_SIZE + GRID_SIZE / 2;
+                        const node = {
+                            i, j, x: worldX, y: worldY,
+                            g: Infinity, h: 0, f: Infinity,
+                            parent: null,
+                            cost: this.#getPositionCost(worldX, worldY)
+                        };
+                        this.#pathfindingGrid[i][j] = node;
+                    }
+                }
+            }
+
+            #getPositionCost(x, y) {
+                const roverRadius = this.#config.rover.SIZE.width / 2;
+                let highestCost = 1; 
+                for (const obstacle of this.#obstacles) { 
+                    if (this.#getDistance({x, y}, obstacle) < obstacle.radius + roverRadius) {
+                        switch(obstacle.obstacleType) {
+                            case 'rock':
+                                return this.#config.pathfinding.ROCK_COST; 
+                            case 'crater':
+                                highestCost = Math.max(highestCost, this.#config.pathfinding.CRATER_COST);
+                                break;
+                            case 'bump':
+                                highestCost = Math.max(highestCost, this.#config.pathfinding.BUMP_COST);
+                                break;
+                        }
+                    }
+                } 
+                return highestCost;
+            }
+
+            #heuristic(a, b) {
+                return Math.abs(a.i - b.i) + Math.abs(a.j - b.j);
+            }
+
+            #getNeighbors(grid, node) {
+                const neighbors = [];
+                const { i, j } = node;
+                if (i > 0) neighbors.push(grid[i - 1][j]);
+                if (i < grid.length - 1) neighbors.push(grid[i + 1][j]);
+                if (j > 0) neighbors.push(grid[i][j - 1]);
+                if (j < grid[0].length - 1) neighbors.push(grid[i][j + 1]);
+                return neighbors;
+            }
+
+            #reconstructPath(endNode) {
+                const path = [];
+                let current = endNode;
+                while (current) {
+                    path.push({ x: current.x, y: current.y });
+                    current = current.parent;
+                }
+                return path.reverse();
+            }
+
+            #findPath(startPos, endPos) {
+                this.#buildGrid();
+                const grid = this.#pathfindingGrid;
+                const { GRID_SIZE } = this.#config.pathfinding;
+
+                const startJ = Math.floor(startPos.x / GRID_SIZE);
+                const startI = Math.floor(startPos.y / GRID_SIZE);
+                const endJ = Math.floor(endPos.x / GRID_SIZE);
+                const endI = Math.floor(endPos.y / GRID_SIZE);
+                
+                for(let i=0; i<grid.length; i++){
+                    for(let j=0; j<grid[0].length; j++){
+                        grid[i][j].g = Infinity;
+                        grid[i][j].f = Infinity;
+                        grid[i][j].parent = null;
+                    }
+                }
+
+                if (!grid[startI]?.[startJ] || !grid[endI]?.[endJ]) {
+                    console.error("Pathfinding start or end is out of bounds.");
+                    return null;
+                }
+
+                const startNode = grid[startI][startJ];
+                const endNode = grid[endI][endJ];
+                
+                if (endNode.cost === Infinity) {
+                    return null;
+                }
+
+                const openSet = [startNode];
+                startNode.g = 0;
+                startNode.h = this.#heuristic(startNode, endNode);
+                startNode.f = startNode.h;
+
+                while (openSet.length > 0) {
+                    let lowestFIndex = 0;
+                    for (let i = 1; i < openSet.length; i++) {
+                        if (openSet[i].f < openSet[lowestFIndex].f) {
+                            lowestFIndex = i;
+                        }
+                    }
+                    let currentNode = openSet[lowestFIndex];
+
+                    if (currentNode === endNode) {
+                        return this.#reconstructPath(currentNode);
+                    }
+
+                    openSet.splice(lowestFIndex, 1);
+
+                    const neighbors = this.#getNeighbors(grid, currentNode);
+                    for (const neighbor of neighbors) {
+                        const tentativeG = currentNode.g + neighbor.cost;
+
+                        if (tentativeG < neighbor.g) {
+                            neighbor.parent = currentNode;
+                            neighbor.g = tentativeG;
+                            neighbor.h = this.#heuristic(neighbor, endNode);
+                            neighbor.f = neighbor.g + neighbor.h;
+
+                            if (!openSet.some(node => node.i === neighbor.i && node.j === neighbor.j)) {
+                                openSet.push(neighbor);
+                            }
+                        }
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        // --- Application Entry Point ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Make the instance accessible from the console for debugging
+                window.missionControl = await AutonomousNavigationSystem.create();
+            } catch (err) {
+                console.error("Failed to initialize the application:", err);
+                document.body.innerHTML = '<div style="color: red; text-align: center; padding: 50px;">Critical Error: Could not start the application. Please check the console and reload.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
